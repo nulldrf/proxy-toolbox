@@ -46,6 +46,1042 @@ FINGERPRINTS="chrome firefox safari edge ios android random"
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a NEEDRESTART_SUSPEND=1
 
+# --------------------------------------------------------------------------- i18n
+UI_LANG="en"
+
+load_lang() {
+  if [ -n "${PROXY_LANG:-}" ]; then
+    UI_LANG=$PROXY_LANG
+  elif [ -f "$STATE/ui.env" ]; then
+    . "$STATE/ui.env"
+  else
+    case "${LC_ALL:-${LANG:-}}" in
+      ja*)              UI_LANG="ja" ;;
+      zh_TW*|zh_HK*)    UI_LANG="zh-TW" ;;
+      zh_CN*|zh_SG*|zh*) UI_LANG="zh-CN" ;;
+      *)                UI_LANG="en" ;;
+    esac
+  fi
+  case "$UI_LANG" in en|ja|zh-TW|zh-CN) ;; *) UI_LANG="en" ;; esac
+}
+
+save_lang() {
+  mkdir -p "$STATE"; chmod 700 "$STATE"
+  printf 'UI_LANG=%q\n' "$UI_LANG" > "$STATE/ui.env.tmp"
+  chmod 600 "$STATE/ui.env.tmp"; mv "$STATE/ui.env.tmp" "$STATE/ui.env"
+}
+
+lang_label() {
+  case "$UI_LANG" in
+    ja)    echo "日本語" ;;
+    zh-TW) echo "繁體中文" ;;
+    zh-CN) echo "简体中文" ;;
+    *)     echo "English" ;;
+  esac
+}
+
+declare -A I18N_EN=(
+  [back]="Back"
+  [exit]="Exit"
+  [cancel]="Cancel"
+  [on]="ON"
+  [off]="off"
+  [not_set]="<not set>"
+  [not_installed]="not installed"
+  [installed_ver]="installed (%s)"
+  [press_any_key]="Press any key to continue..."
+  [menu_hint]="↑↓/ws move · Enter select · 1-9 jump · q back"
+  [select_prompt]="Select [1-%d] (default %d): "
+  [step_failed]="Step failed (exit %d)."
+  [banner_users]="Users:"
+  [need_root]="Please run as root (use: sudo -i)"
+  [first_run_update]="First run on this server: updating system packages before installing anything."
+  [update_had_errors]="System update had errors - continuing."
+  [stale_update_warn]="Last system update was more than 7 days ago. Use 'Update system, cores & tools' in the menu."
+  [unknown_cmd]="Unknown command '%s' (use: update | fastfetch | micro | show | backup | restore FILE)"
+
+  # Main menu
+  [main_title]="Main Menu"
+  [main_xray]="Xray (main)"
+  [main_hy2]="Hysteria2 (backup)"
+  [main_users]="Users & client configs / QR codes"
+  [main_tune]="Server tuning (IPv6, speed cap, BBR)"
+  [main_warp]="WARP outbound (Xray + Hysteria2)"
+  [main_update]="Update system, cores & tools"
+  [main_backup]="Backup / restore settings"
+  [main_lang]="Language / 言語 / 語言 / 语言"
+  [main_uninstall]="Uninstall"
+
+  # Language menu
+  [lang_title]="Select language"
+
+  # Xray menu
+  [xray_title]="Xray (main)"
+  [xray_direct]="Direct profile"
+  [xray_cdn]="Cloudflare CDN"
+  [xray_self_steal]="Self-steal (Nginx)"
+  [xray_disable_direct]="Disable direct profile"
+  [xray_disable_cdn]="Disable CDN profile"
+  [xray_update]="Update Xray core"
+
+  # Direct menu
+  [direct_title]="Xray Direct profile (REALITY / TLS / VLESS Encryption)"
+  [d_sec_reality]="REALITY (no domain, borrows SNI)"
+  [d_sec_tls]="TLS (own domain + Caddy + real cert)"
+  [d_sec_none]="none (VLESS Encryption only, looks random)"
+  [enc_none]="none"
+  [enc_x25519]="mlkem768x25519plus (X25519 auth, short link)"
+  [enc_mlkem768]="mlkem768x25519plus (ML-KEM-768 auth, long link)"
+  [d_item_sec]="Security (TLS)   : %s"
+  [d_item_sni]="REALITY SNI      : %s"
+  [d_item_target]="REALITY target   : %s"
+  [d_item_target_auto]="auto (%s:443)"
+  [d_item_domain]="Domain           : %s"
+  [d_item_target_unused]="(not used)"
+  [d_item_net_caddy]="Network          : xhttp (required behind Caddy)"
+  [d_item_net]="Network          : %s"
+  [d_item_enc]="VLESS Encryption : %s"
+  [d_item_xmode]="XHTTP mode       : %s   (pad+xmux: %s)"
+  [d_item_maxdiff]="REALITY maxDiff  : %s"
+  [d_item_fp]="Fingerprint      : %s"
+  [d_item_port]="Port             : %s"
+  [d_item_port_caddy]="443 (Caddy)"
+  [item_keys]="Keys             : %s"
+  [keys_regen]="REGENERATE on apply"
+  [keys_keep]="keep existing (if any)"
+  [apply_install]=">> Apply & install"
+  [apply_install_st]=">> Apply & install   [currently %s]"
+  [pick_security]="Security"
+  [warn_none_needs_enc]="Security 'none' requires VLESS Encryption - enabled automatically."
+  [ask_sni]="REALITY SNI domain (e.g. www.microsoft.com, no :port)"
+  [ask_domain_dnsonly]="Your domain (Cloudflare DNS-only / grey cloud, A record -> %s)"
+  [ask_target]="REALITY target host:port (leave empty for %s:443; e.g. 127.0.0.1:8443)"
+  [warn_target_zero]="Converted 0.0.0.0 to 127.0.0.1 (%s) - 0.0.0.0 is a listen address, not a dial target."
+  [pick_network]="Network"
+  [pick_vless_enc]="VLESS Encryption (post-quantum, Xray 25.9+ clients only)"
+  [pick_xhttp_mode]="XHTTP mode"
+  [pick_xmux]="XHTTP randomized padding + xmux (anti-fingerprint)"
+  [pick_maxdiff]="REALITY maxTimeDiff (anti-replay clock window, ms; 0=off)"
+  [pick_fp]="uTLS fingerprint"
+  [ask_tcp_port]="TCP port"
+
+  # CDN menu
+  [cdn_title]="Xray Cloudflare CDN profile (XHTTP + TLS + VLESS Enc + ECH)"
+  [c_mode_tunnel]="Zero Trust Tunnel (cloudflared, port 443, no open ports)"
+  [c_mode_origin]="Origin CA cert (direct to :%s, Full strict)"
+  [c_item_mode]="CDN mode         : %s"
+  [c_item_domain]="CDN domain       : %s"
+  [c_item_token]="Tunnel token     : %s"
+  [c_token_set]="set (%d chars)"
+  [c_item_cert]="Origin cert/key  : %s"
+  [c_item_port_tunnel]="Port             : 443 (via Tunnel -> 127.0.0.1:%s)"
+  [c_item_port]="Port             : %s"
+  [c_item_ech]="ECH              : %s"
+  [c_item_addr]="Client address   : %s"
+  [c_item_guide]="Show Cloudflare checklist"
+  [pick_cdn_mode]="Cloudflare CDN mode"
+  [ask_cdn_domain]="CDN domain (e.g. cdn.example.com)"
+  [ask_tunnel_token]="Paste Cloudflare Zero Trust Tunnel token (eyJ...)"
+  [menu_origin_cert]="Origin certificate"
+  [set_cert_key]="Set certificate + private key"
+  [pem_how]="%s - how would you like to provide it?"
+  [pem_paste]="Paste it here"
+  [pem_file]="Path to a file on this server"
+  [pem_paste_hint]="Paste the %s (including -----BEGIN/END----- lines), then press Enter:"
+  [pem_path]="File path"
+  [pem_not_found]="File not found"
+  [pem_bad_cert]="Not a valid certificate"
+  [pem_bad_key]="Not a valid private key"
+  [pem_saved]="%s saved"
+  [cert_ok]="OK, expires %s"
+  [cert_mismatch]="MISMATCH: cert and key do not match"
+  [pick_cf_port]="Cloudflare HTTPS port (443 is used by REALITY)"
+  [pick_ech]="ECH (hides your domain from SNI inspection; requires recent Xray/mihomo)"
+  [ask_cdn_addr]="Client dial address (cloudflare-ech.com, your domain, or a CF IP/domain)"
+  [pick_cdn_xmode]="XHTTP mode (auto works with gRPC on Cloudflare; packet-up works everywhere)"
+
+  # Self-steal menu
+  [ss_not_found]="setup-self-steal.sh not found next to proxy-setup.sh (%s)."
+  [ss_upload_hint]="Place setup-self-steal.sh in the same directory as proxy-setup.sh, then reopen this menu."
+  [ss_not_configured]="not configured"
+  [ss_title]="Nginx Self-Steal (for Xray Direct REALITY)  [%s]"
+  [ss_edit]="Edit self-steal.conf (domain, cert mode, port)"
+  [ss_apply]=">> Apply Nginx self-steal & wire into Xray"
+  [ss_status]="Check status & TLS 1.3 + HTTP/2 handshake"
+  [ss_remove]="Remove Nginx self-steal"
+
+  # Hysteria2 menu
+  [hy2_title]="Hysteria2 (backup) - UDP/QUIC, independent from Xray"
+  [h_tls_acme]="ACME Let's Encrypt (%s)"
+  [h_tls_self]="self-signed pinned (SNI: %s)"
+  [h_masq_file]="local fake site (%s)"
+  [h_masq_proxy]="proxy (%s)"
+  [h_obfs_sal]="(looks random, no HTTP/3 masquerade)"
+  [h_obfs_off]="(looks like HTTP/3)"
+  [h_auto_bbr]="auto (BBR)"
+  [h_item_port]="Port (UDP)       : %s"
+  [h_item_hop]="Port hopping     : %s"
+  [h_item_obfs]="Obfuscation      : %s %s"
+  [h_item_tls]="TLS mode         : %s"
+  [h_item_masq]="Masquerade       : %s"
+  [h_item_sniff]="Sniffing (ACL)   : %s"
+  [h_item_bw]="Client up/down   : %s / %s"
+  [h_disable]="Disable Hysteria2"
+  [h_update]="Update Hysteria2"
+  [ask_udp_port]="UDP port"
+  [pick_hop]="Port hopping (helps when a single UDP port is throttled)"
+  [ask_hop_range]="Port range (start-end)"
+  [pick_obfs]="Obfuscation"
+  [pick_hy2_tls]="TLS mode (acme = Let's Encrypt with own domain; selfsigned = no domain)"
+  [ask_acme_email]="ACME email (optional)"
+  [ask_self_sni]="SNI for the self-signed certificate"
+  [pick_masq_type]="Masquerade type (file = local fake site over HTTP/3; proxy = reverse-proxy URL)"
+  [ask_masq_url]="Masquerade URL (served to browsers/probes)"
+  [pick_sniff]="Protocol sniffing (enables domain ACL/WARP routing in Hysteria2)"
+  [hy2_bw_hint]="Leave empty for BBR (recommended). Set e.g. '30 mbps' / '100 mbps' for Brutal."
+  [ask_up_bw]="Client upload speed"
+  [ask_down_bw]="Client download speed"
+
+  # Tune menu
+  [tune_title]="Server tuning"
+  [t_item_ipv6]="Disable IPv6     : %s"
+  [t_item_bw]="Speed cap (CAKE) : %s   (shapes server->you, e.g. 90%% of your plan)"
+  [t_item_bbr]="BBR + TCP/UDP    : %s  (BBR, MTU probe, no idle slow-start, 16MB UDP)"
+  [t_item_ntp]="NTP time sync    : %s  (prevents REALITY clock-drift errors)"
+  [t_item_swap]="Swap file        : %s (helpful on 512MB RAM VPS)"
+  [t_applied]="applied"
+  [t_not_applied]="not applied"
+  [t_apply]=">> Apply   [currently %s]"
+  [t_revert]="Revert everything"
+  [pick_ipv6]="Disable IPv6 on the server?"
+  [ask_bw_cap]="Speed cap: e.g. 27mbit, 50, 1gbit, or 'off'"
+  [warn_invalid_val]="Invalid value '%s'"
+  [pick_bbr]="BBR + TCP/UDP sysctl tuning"
+  [pick_ntp]="Enable NTP time sync?"
+  [pick_swap]="Swap file size (off = none; 1G recommended for 512MB RAM)"
+
+  # WARP menu
+  [warp_title]="WARP outbound (changes server exit IP for routed traffic)"
+  [w_item_mode]="Mode    : %s   (domains = listed sites only, all = all traffic)"
+  [w_item_domains]="Domains : %s"
+  [w_apply]=">> Apply   [currently %s]"
+  [w_remove]="Remove WARP"
+  [pick_warp_mode]="WARP mode"
+  [ask_warp_domains]="Space-separated domains (e.g. openai.com netflix.com geosite:openai)"
+
+  # Users menu
+  [users_title]="Users & client configs (%d user(s))"
+  [u_show_default]="Show default user configs & QR"
+  [u_show_one]="Show configs & QR for a specific user"
+  [u_list]="List all users"
+  [u_add]="Add user / device"
+  [u_remove]="Remove user / device"
+  [pick_user_show]="Select user to show"
+  [ask_new_user]="New username (letters, digits, _ or -)"
+  [warn_invalid_user]="Invalid username '%s'"
+  [warn_user_exists]="User '%s' already exists"
+  [ok_user_added]="Added user '%s'. Configs saved in %s/users/%s/"
+  [warn_only_user]="Cannot remove the only user."
+  [pick_user_remove]="Select user to REMOVE"
+  [confirm_remove_user]="Remove user '%s' and revoke access?"
+  [ok_user_removed]="Removed user '%s'"
+
+  # Update menu & updates
+  [update_title]="System updates & tools"
+  [upd_all]="Update all OS packages & cores"
+  [upd_xray]="Update Xray core"
+  [upd_hy2]="Update Hysteria2"
+  [upd_ff]="Install / update fastfetch   [%s]"
+  [upd_run_ff]="Run fastfetch"
+  [upd_micro]="Install / update micro       [%s]"
+  [warn_ff_missing]="fastfetch is not installed yet."
+  [updating_xray]="Updating Xray core + geodata"
+  [xray_updated]="Xray core updated"
+  [updating_hy2]="Updating Hysteria2"
+  [hy2_updated]="Hysteria2 updated"
+  [confirm_install_ff]="Install fastfetch (system info tool)?"
+  [confirm_install_micro]="Install micro editor (modern alternative to nano)?"
+  [reboot_required]="A reboot is required (new kernel/libc). Re-run this script after rebooting."
+  [confirm_reboot]="Reboot now?"
+
+  # Backup & Uninstall
+  [backup_title]="Backup / restore settings"
+  [backup_create]="Create backup"
+  [backup_restore]="Restore from file"
+  [ask_backup_path]="Backup file path"
+  [uninstall_title]="Uninstall"
+  [un_xray]="Xray (+ its profiles)"
+  [un_hy2]="Hysteria2"
+  [un_caddy]="Caddy + fake site"
+  [un_tune]="Server tuning"
+  [un_warp]="WARP"
+  [un_all]="EVERYTHING (incl. settings & client files)"
+  [confirm_un_xray]="Remove Xray?"
+  [confirm_un_hy2]="Remove Hysteria2?"
+  [confirm_un_caddy]="Remove Caddy and %s?"
+  [confirm_un_all]="Really remove EVERYTHING?"
+  [ok_un_all]="Everything removed."
+)
+
+declare -A I18N_JA=(
+  [back]="戻る"
+  [exit]="終了"
+  [cancel]="キャンセル"
+  [on]="有効"
+  [off]="無効"
+  [not_set]="<未設定>"
+  [not_installed]="未導入"
+  [installed_ver]="導入済 (%s)"
+  [press_any_key]="何かキーを押すと続行します..."
+  [menu_hint]="↑↓/ws 移動 · Enter 決定 · 1-9 ジャンプ · q 戻る"
+  [select_prompt]="選択 [1-%d] (デフォルト %d): "
+  [step_failed]="処理に失敗しました (終了コード %d)。"
+  [banner_users]="ユーザー:"
+  [need_root]="root 権限で実行してください (sudo -i)"
+  [first_run_update]="初回実行のため、導入前にシステムパッケージを最新化します。"
+  [update_had_errors]="システム更新中にエラーが発生しましたが続行します。"
+  [stale_update_warn]="前回のシステム更新から7日以上経過しています。メニューの「システム・コア・ツールの更新」を実行してください。"
+  [unknown_cmd]="不明なコマンド '%s' (指定可能: update | fastfetch | micro | show | backup | restore FILE)"
+
+  # Main menu
+  [main_title]="メインメニュー"
+  [main_xray]="Xray（メイン）"
+  [main_hy2]="Hysteria2（バックアップ）"
+  [main_users]="ユーザー・クライアント設定 / QRコード"
+  [main_tune]="サーバーチューニング（IPv6・帯域制限・BBR）"
+  [main_warp]="WARP アウトバウンド（Xray + Hysteria2）"
+  [main_update]="システム・コア・ツールの更新"
+  [main_backup]="設定のバックアップ / 復元"
+  [main_lang]="言語 / Language"
+  [main_uninstall]="アンインストール"
+
+  # Language menu
+  [lang_title]="表示言語を選択"
+
+  # Xray menu
+  [xray_title]="Xray（メイン）"
+  [xray_direct]="Direct プロファイル"
+  [xray_cdn]="Cloudflare CDN"
+  [xray_self_steal]="Self-steal（Nginx 偽装）"
+  [xray_disable_direct]="Direct プロファイルを無効化"
+  [xray_disable_cdn]="CDN プロファイルを無効化"
+  [xray_update]="Xray コアを更新"
+
+  # Direct menu
+  [direct_title]="Xray Direct プロファイル（REALITY / TLS / VLESS Encryption）"
+  [d_sec_reality]="REALITY（ドメイン不要・他サイトSNI借用）"
+  [d_sec_tls]="TLS（独自ドメイン + Caddy + 正規証明書）"
+  [d_sec_none]="なし（VLESS Encryption のみ）"
+  [enc_none]="なし"
+  [enc_x25519]="mlkem768x25519plus（X25519 認証・短いリンク）"
+  [enc_mlkem768]="mlkem768x25519plus（ML-KEM-768 認証・長いリンク）"
+  [d_item_sec]="セキュリティ (TLS): %s"
+  [d_item_sni]="REALITY SNI      : %s"
+  [d_item_target]="REALITY 転送先   : %s"
+  [d_item_target_auto]="自動 (%s:443)"
+  [d_item_domain]="ドメイン         : %s"
+  [d_item_target_unused]="(未使用)"
+  [d_item_net_caddy]="トランスポート   : xhttp (Caddy 経由時は固定)"
+  [d_item_net]="トランスポート   : %s"
+  [d_item_enc]="VLESS Encryption : %s"
+  [d_item_xmode]="XHTTP モード     : %s   (pad+xmux: %s)"
+  [d_item_maxdiff]="REALITY 時刻許容 : %s"
+  [d_item_fp]="フィンガープリント: %s"
+  [d_item_port]="ポート           : %s"
+  [d_item_port_caddy]="443 (Caddy)"
+  [item_keys]="鍵の扱い         : %s"
+  [keys_regen]="適用時に再生成"
+  [keys_keep]="既存の鍵を維持"
+  [apply_install]=">> 適用してインストール"
+  [apply_install_st]=">> 適用してインストール  [現在: %s]"
+  [pick_security]="セキュリティ方式を選択"
+  [warn_none_needs_enc]="セキュリティ「なし」には VLESS Encryption が必須のため自動で有効化しました。"
+  [ask_sni]="REALITY の SNI ドメイン (例: www.microsoft.com、ポート不要)"
+  [ask_domain_dnsonly]="独自ドメイン (Cloudflare DNS-only / 灰色の雲、Aレコード -> %s)"
+  [ask_target]="REALITY 転送先 host:port (空欄で %s:443、例: 127.0.0.1:8443)"
+  [warn_target_zero]="0.0.0.0 は接続先に指定できないため 127.0.0.1 (%s) に変換しました。"
+  [pick_network]="トランスポート方式"
+  [pick_vless_enc]="VLESS Encryption（耐量子暗号・Xray 25.9+ クライアント対応）"
+  [pick_xhttp_mode]="XHTTP モード"
+  [pick_xmux]="XHTTP ランダムパディング + xmux（フィンガープリント対策）"
+  [pick_maxdiff]="REALITY maxTimeDiff（リプレイ対策の許容時刻差 ms、0=無効）"
+  [pick_fp]="uTLS フィンガープリント"
+  [ask_tcp_port]="TCP ポート番号"
+
+  # CDN menu
+  [cdn_title]="Xray Cloudflare CDN プロファイル（XHTTP + TLS + VLESS Enc + ECH）"
+  [c_mode_tunnel]="Zero Trust Tunnel（cloudflared・443番・ポート開放不要）"
+  [c_mode_origin]="Origin CA 証明書（:%s へ直結・Full strict）"
+  [c_item_mode]="CDN 方式         : %s"
+  [c_item_domain]="CDN ドメイン     : %s"
+  [c_item_token]="Tunnel トークン  : %s"
+  [c_token_set]="設定済 (%d 文字)"
+  [c_item_cert]="Origin 証明書/鍵 : %s"
+  [c_item_port_tunnel]="ポート           : 443 (Tunnel -> 127.0.0.1:%s)"
+  [c_item_port]="ポート           : %s"
+  [c_item_ech]="ECH              : %s"
+  [c_item_addr]="接続先アドレス   : %s"
+  [c_item_guide]="Cloudflare 設定チェックリストを表示"
+  [pick_cdn_mode]="Cloudflare CDN 方式を選択"
+  [ask_cdn_domain]="CDN 用ドメイン (例: cdn.example.com)"
+  [ask_tunnel_token]="Cloudflare Zero Trust Tunnel トークンを貼り付け (eyJ...)"
+  [menu_origin_cert]="Origin CA 証明書"
+  [set_cert_key]="証明書と秘密鍵を設定"
+  [pem_how]="%s の入力方法を選択"
+  [pem_paste]="ここに直接貼り付ける"
+  [pem_file]="サーバー上のファイルパスを指定"
+  [pem_paste_hint]="%s を貼り付けてください（-----BEGIN/END----- 行を含む）:"
+  [pem_path]="ファイルパス"
+  [pem_not_found]="ファイルが見つかりません"
+  [pem_bad_cert]="有効な証明書ではありません"
+  [pem_bad_key]="有効な秘密鍵ではありません"
+  [pem_saved]="%s を保存しました"
+  [cert_ok]="正常 (有効期限: %s)"
+  [cert_mismatch]="不一致: 証明書と秘密鍵の組み合わせが正しくありません"
+  [pick_cf_port]="Cloudflare HTTPS ポート（443 は REALITY で使用）"
+  [pick_ech]="ECH（SNI 検査からドメインを秘匿・最新の Xray/mihomo が必要）"
+  [ask_cdn_addr]="クライアント接続先（cloudflare-ech.com、独自ドメイン、最適化IPなど）"
+  [pick_cdn_xmode]="XHTTP モード（auto は Cloudflare gRPC 有効時向け、packet-up は汎用）"
+
+  # Self-steal menu
+  [ss_not_found]="proxy-setup.sh と同じフォルダに setup-self-steal.sh が見つかりません (%s)。"
+  [ss_upload_hint]="setup-self-steal.sh を同じディレクトリに配置してから再度開いてください。"
+  [ss_not_configured]="未設定"
+  [ss_title]="Nginx Self-Steal（Xray Direct REALITY 用） [%s]"
+  [ss_edit]="self-steal.conf を編集（ドメイン・証明書方式・ポート）"
+  [ss_apply]=">> Nginx Self-Steal を適用して Xray に連携"
+  [ss_status]="状態確認と TLS 1.3 + HTTP/2 ハンドシェイク検証"
+  [ss_remove]="Nginx Self-Steal を削除"
+
+  # Hysteria2 menu
+  [hy2_title]="Hysteria2（バックアップ） - UDP/QUIC、Xray と独立稼働"
+  [h_tls_acme]="ACME Let's Encrypt (%s)"
+  [h_tls_self]="自己署名証明書ピン留め (SNI: %s)"
+  [h_masq_file]="ローカル偽装サイト (%s)"
+  [h_masq_proxy]="リバースプロキシ (%s)"
+  [h_obfs_sal]="(ランダム偽装・HTTP/3 偽装なし)"
+  [h_obfs_off]="(HTTP/3 偽装あり)"
+  [h_auto_bbr]="自動 (BBR)"
+  [h_item_port]="UDP ポート       : %s"
+  [h_item_hop]="ポートホッピング : %s"
+  [h_item_obfs]="難読化           : %s %s"
+  [h_item_tls]="TLS 方式         : %s"
+  [h_item_masq]="偽装 (Masquerade): %s"
+  [h_item_sniff]="プロトコル判別   : %s"
+  [h_item_bw]="帯域設定 上/下   : %s / %s"
+  [h_disable]="Hysteria2 を無効化"
+  [h_update]="Hysteria2 を更新"
+  [ask_udp_port]="UDP ポート番号"
+  [pick_hop]="ポートホッピング（単一 UDP ポートの帯域制限対策）"
+  [ask_hop_range]="ホップ範囲 (開始-終了)"
+  [pick_obfs]="難読化方式"
+  [pick_hy2_tls]="TLS 方式（acme = 独自ドメイン + Let's Encrypt、selfsigned = ドメイン不要）"
+  [ask_acme_email]="ACME 用メールアドレス（任意）"
+  [ask_self_sni]="自己署名証明書に使用する SNI"
+  [pick_masq_type]="偽装方式（file = ローカル偽装サイト、proxy = 指定 URL へ中継）"
+  [ask_masq_url]="偽装先 URL（ブラウザやプローブからのアクセス時に応答）"
+  [pick_sniff]="プロトコル判別（Hysteria2 のドメイン ACL / WARP ルーティングを有効化）"
+  [hy2_bw_hint]="空欄で BBR 自動制御（推奨）。Brutal を使う場合は '30 mbps' / '100 mbps' のように実回線速度を指定。"
+  [ask_up_bw]="クライアント側の上り速度"
+  [ask_down_bw]="クライアント側の下り速度"
+
+  # Tune menu
+  [tune_title]="サーバーチューニング"
+  [t_item_ipv6]="IPv6 を無効化    : %s"
+  [t_item_bw]="帯域上限 (CAKE)  : %s   (下り整形・契約帯域の9割程度が目安)"
+  [t_item_bbr]="BBR + TCP/UDP    : %s  (BBR・MTU探査・16MB UDPバッファ)"
+  [t_item_ntp]="NTP 時刻同期     : %s  (REALITY の時刻ズレ防止)"
+  [t_item_swap]="スワップファイル : %s (512MB RAM の VPS で有効)"
+  [t_applied]="適用済"
+  [t_not_applied]="未適用"
+  [t_apply]=">> 適用する  [現在: %s]"
+  [t_revert]="すべて元に戻す"
+  [pick_ipv6]="サーバーの IPv6 を無効化しますか？"
+  [ask_bw_cap]="帯域上限（例: 27mbit、50、1gbit、無効化は off）"
+  [warn_invalid_val]="無効な値です: '%s'"
+  [pick_bbr]="BBR + TCP/UDP カーネル最適化"
+  [pick_ntp]="NTP 時刻同期を有効化しますか？"
+  [pick_swap]="スワップ容量（off = なし、512MB RAM では 1G を推奨）"
+
+  # WARP menu
+  [warp_title]="WARP アウトバウンド（対象通信の出口 IP を Cloudflare に変更）"
+  [w_item_mode]="モード   : %s   (domains = 指定ドメインのみ、all = 全通信)"
+  [w_item_domains]="ドメイン : %s"
+  [w_apply]=">> 適用する  [現在: %s]"
+  [w_remove]="WARP を解除"
+  [pick_warp_mode]="WARP ルーティング方式"
+  [ask_warp_domains]="スペース区切りで指定 (例: openai.com netflix.com geosite:openai)"
+
+  # Users menu
+  [users_title]="ユーザー・クライアント設定（%d 名）"
+  [u_show_default]="デフォルトユーザーの設定と QR を表示"
+  [u_show_one]="指定ユーザーの設定と QR を表示"
+  [u_list]="全ユーザー一覧"
+  [u_add]="ユーザー / 端末を追加"
+  [u_remove]="ユーザー / 端末を削除"
+  [pick_user_show]="表示するユーザーを選択"
+  [ask_new_user]="新しいユーザー名（英数字・_・-）"
+  [warn_invalid_user]="ユーザー名が不正です: '%s'"
+  [warn_user_exists]="ユーザー '%s' は既に存在します"
+  [ok_user_added]="ユーザー '%s' を追加しました（設定保存先: %s/users/%s/）"
+  [warn_only_user]="最後の1ユーザーは削除できません。"
+  [pick_user_remove]="削除するユーザーを選択"
+  [confirm_remove_user]="ユーザー '%s' を削除し、接続権限を取り消しますか？"
+  [ok_user_removed]="ユーザー '%s' を削除しました"
+
+  # Update menu & updates
+  [update_title]="システム・コア・ツールの更新"
+  [upd_all]="OS パッケージと全コアを一括更新"
+  [upd_xray]="Xray コアを更新"
+  [upd_hy2]="Hysteria2 を更新"
+  [upd_ff]="fastfetch を導入 / 更新   [%s]"
+  [upd_run_ff]="fastfetch を実行"
+  [upd_micro]="micro を導入 / 更新       [%s]"
+  [warn_ff_missing]="fastfetch はまだインストールされていません。"
+  [updating_xray]="Xray コアと geodata を更新中"
+  [xray_updated]="Xray コアを更新しました"
+  [updating_hy2]="Hysteria2 を更新中"
+  [hy2_updated]="Hysteria2 を更新しました"
+  [confirm_install_ff]="fastfetch（システム情報表示ツール）をインストールしますか？"
+  [confirm_install_micro]="micro エディタ（nano のモダン代替）をインストールしますか？"
+  [reboot_required]="カーネルまたは libc 更新のため再起動が必要です。再起動後に再実行してください。"
+  [confirm_reboot]="今すぐ再起動しますか？"
+
+  # Backup & Uninstall
+  [backup_title]="設定のバックアップ / 復元"
+  [backup_create]="バックアップを作成"
+  [backup_restore]="バックアップから復元"
+  [ask_backup_path]="バックアップファイルのパス"
+  [uninstall_title]="アンインストール"
+  [un_xray]="Xray（関連プロファイル含む）"
+  [un_hy2]="Hysteria2"
+  [un_caddy]="Caddy + 偽装サイト"
+  [un_tune]="サーバーチューニング"
+  [un_warp]="WARP"
+  [un_all]="すべて削除（設定とクライアントファイル含む）"
+  [confirm_un_xray]="Xray を削除しますか？"
+  [confirm_un_hy2]="Hysteria2 を削除しますか？"
+  [confirm_un_caddy]="Caddy と %s を削除しますか？"
+  [confirm_un_all]="本当にすべて削除しますか？"
+  [ok_un_all]="すべて削除しました。"
+)
+
+declare -A I18N_ZHTW=(
+  [back]="返回"
+  [exit]="離開"
+  [cancel]="取消"
+  [on]="啟用"
+  [off]="停用"
+  [not_set]="<未設定>"
+  [not_installed]="未安裝"
+  [installed_ver]="已安裝 (%s)"
+  [press_any_key]="按任意鍵繼續..."
+  [menu_hint]="↑↓/ws 移動 · Enter 確認 · 1-9 跳轉 · q 返回"
+  [select_prompt]="請選擇 [1-%d] (預設 %d): "
+  [step_failed]="步驟執行失敗（退出碼 %d）。"
+  [banner_users]="使用者:"
+  [need_root]="請以 root 身分執行（使用 sudo -i）"
+  [first_run_update]="首次在此伺服器執行：正在先更新系統套件。"
+  [update_had_errors]="系統更新發生部分錯誤，將繼續執行。"
+  [stale_update_warn]="距離上次系統更新已超過 7 天，建議在選單中執行「更新系統、核心與工具」。"
+  [unknown_cmd]="未知指令 '%s'（可用：update | fastfetch | micro | show | backup | restore FILE）"
+
+  # Main menu
+  [main_title]="主選單"
+  [main_xray]="Xray（主力）"
+  [main_hy2]="Hysteria2（備援）"
+  [main_users]="使用者與用戶端設定 / QR Code"
+  [main_tune]="伺服器調校（IPv6、限速、BBR）"
+  [main_warp]="WARP 出站（Xray + Hysteria2）"
+  [main_update]="更新系統、核心與工具"
+  [main_backup]="備份 / 還原設定"
+  [main_lang]="語言 / Language"
+  [main_uninstall]="解除安裝"
+
+  # Language menu
+  [lang_title]="選擇介面語言"
+
+  # Xray menu
+  [xray_title]="Xray（主力）"
+  [xray_direct]="Direct 直連節點"
+  [xray_cdn]="Cloudflare CDN 節點"
+  [xray_self_steal]="Self-steal（Nginx 偽裝）"
+  [xray_disable_direct]="停用 Direct 直連節點"
+  [xray_disable_cdn]="停用 CDN 節點"
+  [xray_update]="更新 Xray 核心"
+
+  # Direct menu
+  [direct_title]="Xray Direct 直連設定（REALITY / TLS / VLESS Encryption）"
+  [d_sec_reality]="REALITY（免網域，借用他站 SNI）"
+  [d_sec_tls]="TLS（自有網域 + Caddy + 正式憑證）"
+  [d_sec_none]="無（僅 VLESS Encryption）"
+  [enc_none]="無"
+  [enc_x25519]="mlkem768x25519plus（X25519 驗證，短連結）"
+  [enc_mlkem768]="mlkem768x25519plus（ML-KEM-768 驗證，長連結）"
+  [d_item_sec]="傳輸安全 (TLS)   : %s"
+  [d_item_sni]="REALITY SNI      : %s"
+  [d_item_target]="REALITY 目標     : %s"
+  [d_item_target_auto]="自動 (%s:443)"
+  [d_item_domain]="網域             : %s"
+  [d_item_target_unused]="(未使用)"
+  [d_item_net_caddy]="傳輸協定         : xhttp（經 Caddy 固定使用）"
+  [d_item_net]="傳輸協定         : %s"
+  [d_item_enc]="VLESS Encryption : %s"
+  [d_item_xmode]="XHTTP 模式       : %s   (pad+xmux: %s)"
+  [d_item_maxdiff]="REALITY 時差容許 : %s"
+  [d_item_fp]="指紋偽裝         : %s"
+  [d_item_port]="連接埠           : %s"
+  [d_item_port_caddy]="443 (Caddy)"
+  [item_keys]="金鑰處理         : %s"
+  [keys_regen]="套用時重新產生"
+  [keys_keep]="沿用現有金鑰"
+  [apply_install]=">> 套用並安裝"
+  [apply_install_st]=">> 套用並安裝  [目前: %s]"
+  [pick_security]="選擇傳輸安全模式"
+  [warn_none_needs_enc]="安全模式設為「無」時必須啟用 VLESS Encryption，已自動開啟。"
+  [ask_sni]="REALITY SNI 網域（例：www.microsoft.com，不需連接埠）"
+  [ask_domain_dnsonly]="自有網域（Cloudflare 僅 DNS / 灰雲，A 記錄 -> %s）"
+  [ask_target]="REALITY 目標 host:port（留空為 %s:443，例：127.0.0.1:8443）"
+  [warn_target_zero]="已將 0.0.0.0 轉為 127.0.0.1 (%s) — 0.0.0.0 僅用於監聽而非撥號目標。"
+  [pick_network]="選擇傳輸協定"
+  [pick_vless_enc]="VLESS Encryption（後量子加密，需 Xray 25.9+ 用戶端）"
+  [pick_xhttp_mode]="XHTTP 模式"
+  [pick_xmux]="XHTTP 隨機填充 + xmux（抗指紋辨識）"
+  [pick_maxdiff]="REALITY maxTimeDiff（防重放時差視窗 ms，0=關閉）"
+  [pick_fp]="uTLS 指紋"
+  [ask_tcp_port]="TCP 連接埠"
+
+  # CDN menu
+  [cdn_title]="Xray Cloudflare CDN 設定（XHTTP + TLS + VLESS Enc + ECH）"
+  [c_mode_tunnel]="Zero Trust Tunnel（cloudflared，443 埠，免開入站埠）"
+  [c_mode_origin]="Origin CA 憑證（直連 :%s，Full strict）"
+  [c_item_mode]="CDN 模式         : %s"
+  [c_item_domain]="CDN 網域         : %s"
+  [c_item_token]="Tunnel Token     : %s"
+  [c_token_set]="已設定 (%d 字元)"
+  [c_item_cert]="Origin 憑證/私鑰 : %s"
+  [c_item_port_tunnel]="連接埠           : 443 (Tunnel -> 127.0.0.1:%s)"
+  [c_item_port]="連接埠           : %s"
+  [c_item_ech]="ECH              : %s"
+  [c_item_addr]="用戶端連線位址   : %s"
+  [c_item_guide]="顯示 Cloudflare 設定檢查清單"
+  [pick_cdn_mode]="選擇 Cloudflare CDN 模式"
+  [ask_cdn_domain]="CDN 網域（例：cdn.example.com）"
+  [ask_tunnel_token]="貼上 Cloudflare Zero Trust Tunnel Token（eyJ...）"
+  [menu_origin_cert]="Origin CA 源站憑證"
+  [set_cert_key]="設定憑證與私鑰"
+  [pem_how]="請選擇提供 %s 的方式"
+  [pem_paste]="直接貼上內容"
+  [pem_file]="指定伺服器上的檔案路徑"
+  [pem_paste_hint]="請貼上 %s（包含 -----BEGIN/END----- 行），完成後按 Enter:"
+  [pem_path]="檔案路徑"
+  [pem_not_found]="找不到檔案"
+  [pem_bad_cert]="不是有效的憑證檔案"
+  [pem_bad_key]="不是有效的私鑰檔案"
+  [pem_saved]="已儲存 %s"
+  [cert_ok]="正常，到期日 %s"
+  [cert_mismatch]="不符：憑證與私鑰無法配對"
+  [pick_cf_port]="Cloudflare HTTPS 連接埠（443 已由 REALITY 使用）"
+  [pick_ech]="ECH（隱藏真實 SNI 網域，需新版 Xray / Mihomo 用戶端）"
+  [ask_cdn_addr]="用戶端撥號位址（cloudflare-ech.com、自有網域或優選網域/IP）"
+  [pick_cdn_xmode]="XHTTP 模式（Cloudflare 開啟 gRPC 時可用 auto，否則選 packet-up）"
+
+  # Self-steal menu
+  [ss_not_found]="在 proxy-setup.sh 同目錄下找不到 setup-self-steal.sh（%s）。"
+  [ss_upload_hint]="請將 setup-self-steal.sh 放在與 proxy-setup.sh 相同目錄後再開啟此選單。"
+  [ss_not_configured]="尚未設定"
+  [ss_title]="Nginx Self-Steal（搭配 Xray Direct REALITY） [%s]"
+  [ss_edit]="編輯 self-steal.conf（網域、憑證模式、連接埠）"
+  [ss_apply]=">> 套用 Nginx Self-Steal 並接上 Xray"
+  [ss_status]="檢查狀態與 TLS 1.3 + HTTP/2 交握"
+  [ss_remove]="移除 Nginx Self-Steal"
+
+  # Hysteria2 menu
+  [hy2_title]="Hysteria2（備援） - UDP/QUIC，獨立於 Xray 運行"
+  [h_tls_acme]="ACME Let's Encrypt (%s)"
+  [h_tls_self]="自簽憑證釘選 (SNI: %s)"
+  [h_masq_file]="本機偽裝網站 (%s)"
+  [h_masq_proxy]="反向代理 (%s)"
+  [h_obfs_sal]="(隨機流量，無 HTTP/3 偽裝)"
+  [h_obfs_off]="(偽裝為 HTTP/3)"
+  [h_auto_bbr]="自動 (BBR)"
+  [h_item_port]="UDP 連接埠       : %s"
+  [h_item_hop]="連接埠跳躍       : %s"
+  [h_item_obfs]="混淆模式         : %s %s"
+  [h_item_tls]="TLS 模式         : %s"
+  [h_item_masq]="偽裝方式         : %s"
+  [h_item_sniff]="協定探測 (ACL)   : %s"
+  [h_item_bw]="用戶端上下行     : %s / %s"
+  [h_disable]="停用 Hysteria2"
+  [h_update]="更新 Hysteria2"
+  [ask_udp_port]="UDP 連接埠"
+  [pick_hop]="連接埠跳躍（改善單一 UDP 連接埠被限速的問題）"
+  [ask_hop_range]="跳躍連接埠範圍（起始-結束）"
+  [pick_obfs]="選擇混淆模式"
+  [pick_hy2_tls]="TLS 模式（acme = 自有網域 Let's Encrypt；selfsigned = 免網域）"
+  [ask_acme_email]="ACME 電子郵件（選填）"
+  [ask_self_sni]="自簽憑證使用的 SNI"
+  [pick_masq_type]="偽裝類型（file = 本機偽裝網站；proxy = 反向代理指定網址）"
+  [ask_masq_url]="偽裝網址（供瀏覽器或探測請求回應）"
+  [pick_sniff]="協定探測（啟用 Hysteria2 網域 ACL / WARP 分流）"
+  [hy2_bw_hint]="留空使用 BBR（建議）。若要啟用 Brutal，請輸入實際頻寬，例如 '30 mbps' / '100 mbps'。"
+  [ask_up_bw]="用戶端上傳速度"
+  [ask_down_bw]="用戶端下載速度"
+
+  # Tune menu
+  [tune_title]="伺服器調校"
+  [t_item_ipv6]="停用 IPv6        : %s"
+  [t_item_bw]="限速整形 (CAKE)  : %s   (限制伺服器下行，建議設方案頻寬 90%%)"
+  [t_item_bbr]="BBR + TCP/UDP    : %s  (BBR、MTU 探測、16MB UDP 緩衝)"
+  [t_item_ntp]="NTP 時間同步     : %s  (避免 REALITY 時鐘偏移錯誤)"
+  [t_item_swap]="Swap 交換檔      : %s (適用於 512MB RAM VPS)"
+  [t_applied]="已套用"
+  [t_not_applied]="未套用"
+  [t_apply]=">> 套用設定  [目前: %s]"
+  [t_revert]="還原所有調校"
+  [pick_ipv6]="是否停用伺服器 IPv6？"
+  [ask_bw_cap]="限速值（例：27mbit、50、1gbit，關閉填 off）"
+  [warn_invalid_val]="無效的數值 '%s'"
+  [pick_bbr]="BBR + TCP/UDP 系統參數調校"
+  [pick_ntp]="是否啟用 NTP 時間同步？"
+  [pick_swap]="Swap 大小（off = 不建立；512MB RAM 建議選 1G）"
+
+  # WARP menu
+  [warp_title]="WARP 出站（更改分流流量的伺服器出口 IP）"
+  [w_item_mode]="模式 : %s   (domains = 僅指定網域，all = 全部流量)"
+  [w_item_domains]="網域 : %s"
+  [w_apply]=">> 套用設定  [目前: %s]"
+  [w_remove]="移除 WARP"
+  [pick_warp_mode]="選擇 WARP 模式"
+  [ask_warp_domains]="以空白分隔（例：openai.com netflix.com geosite:openai）"
+
+  # Users menu
+  [users_title]="使用者與用戶端設定（共 %d 位）"
+  [u_show_default]="顯示預設使用者設定與 QR Code"
+  [u_show_one]="顯示指定使用者設定與 QR Code"
+  [u_list]="列出所有使用者"
+  [u_add]="新增使用者 / 裝置"
+  [u_remove]="移除使用者 / 裝置"
+  [pick_user_show]="選擇要檢視的使用者"
+  [ask_new_user]="新使用者名稱（英數字、_ 或 -）"
+  [warn_invalid_user]="使用者名稱格式不正確：'%s'"
+  [warn_user_exists]="使用者 '%s' 已存在"
+  [ok_user_added]="已新增使用者 '%s'，設定檔位於 %s/users/%s/"
+  [warn_only_user]="無法移除唯一的使用者。"
+  [pick_user_remove]="選擇要移除的使用者"
+  [confirm_remove_user]="確定要移除使用者 '%s' 並撤銷其存取權限嗎？"
+  [ok_user_removed]="已移除使用者 '%s'"
+
+  # Update menu & updates
+  [update_title]="系統、核心與工具更新"
+  [upd_all]="更新所有系統套件與代理核心"
+  [upd_xray]="更新 Xray 核心"
+  [upd_hy2]="更新 Hysteria2"
+  [upd_ff]="安裝 / 更新 fastfetch   [%s]"
+  [upd_run_ff]="執行 fastfetch"
+  [upd_micro]="安裝 / 更新 micro       [%s]"
+  [warn_ff_missing]="尚未安裝 fastfetch。"
+  [updating_xray]="正在更新 Xray 核心與地理資料"
+  [xray_updated]="Xray 核心更新完成"
+  [updating_hy2]="正在更新 Hysteria2"
+  [hy2_updated]="Hysteria2 更新完成"
+  [confirm_install_ff]="要安裝 fastfetch（系統資訊工具）嗎？"
+  [confirm_install_micro]="要安裝 micro 編輯器（nano 的現代替代品）嗎？"
+  [reboot_required]="已更新核心或 libc，需要重新開機。重開機後請重新執行此腳本。"
+  [confirm_reboot]="現在重新開機嗎？"
+
+  # Backup & Uninstall
+  [backup_title]="備份 / 還原設定"
+  [backup_create]="建立備份"
+  [backup_restore]="從備份檔還原"
+  [ask_backup_path]="備份檔案路徑"
+  [uninstall_title]="解除安裝"
+  [un_xray]="Xray（含其所有節點）"
+  [un_hy2]="Hysteria2"
+  [un_caddy]="Caddy + 偽裝網站"
+  [un_tune]="伺服器調校"
+  [un_warp]="WARP"
+  [un_all]="全部移除（含設定與用戶端檔案）"
+  [confirm_un_xray]="確定移除 Xray 嗎？"
+  [confirm_un_hy2]="確定移除 Hysteria2 嗎？"
+  [confirm_un_caddy]="確定移除 Caddy 與 %s 嗎？"
+  [confirm_un_all]="真的要移除所有元件與設定嗎？"
+  [ok_un_all]="已全部移除。"
+)
+
+declare -A I18N_ZHCN=(
+  [back]="返回"
+  [exit]="退出"
+  [cancel]="取消"
+  [on]="开启"
+  [off]="关闭"
+  [not_set]="<未设置>"
+  [not_installed]="未安装"
+  [installed_ver]="已安装 (%s)"
+  [press_any_key]="按任意键继续..."
+  [menu_hint]="↑↓/ws 移动 · Enter 确认 · 1-9 跳转 · q 返回"
+  [select_prompt]="请选择 [1-%d] (默认 %d): "
+  [step_failed]="步骤执行失败（退出码 %d）。"
+  [banner_users]="用户:"
+  [need_root]="请以 root 权限运行（使用 sudo -i）"
+  [first_run_update]="首次在此服务器运行：正在先更新系统软件包。"
+  [update_had_errors]="系统更新出现部分错误，将继续运行。"
+  [stale_update_warn]="距离上次系统更新已超过 7 天，建议在菜单中执行「更新系统、核心与工具」。"
+  [unknown_cmd]="未知命令 '%s'（可用：update | fastfetch | micro | show | backup | restore FILE）"
+
+  # Main menu
+  [main_title]="主菜单"
+  [main_xray]="Xray（主力）"
+  [main_hy2]="Hysteria2（备用）"
+  [main_users]="用户与客户端配置 / 二维码"
+  [main_tune]="服务器调优（IPv6、限速、BBR）"
+  [main_warp]="WARP 出站（Xray + Hysteria2）"
+  [main_update]="更新系统、核心与工具"
+  [main_backup]="备份 / 恢复配置"
+  [main_lang]="语言 / Language"
+  [main_uninstall]="卸载"
+
+  # Language menu
+  [lang_title]="选择界面语言"
+
+  # Xray menu
+  [xray_title]="Xray（主力）"
+  [xray_direct]="Direct 直连节点"
+  [xray_cdn]="Cloudflare CDN 节点"
+  [xray_self_steal]="Self-steal（Nginx 伪装）"
+  [xray_disable_direct]="停用 Direct 直连节点"
+  [xray_disable_cdn]="停用 CDN 节点"
+  [xray_update]="更新 Xray 核心"
+
+  # Direct menu
+  [direct_title]="Xray Direct 直连配置（REALITY / TLS / VLESS Encryption）"
+  [d_sec_reality]="REALITY（免域名，借用他站 SNI）"
+  [d_sec_tls]="TLS（自有域名 + Caddy + 正式证书）"
+  [d_sec_none]="无（仅 VLESS Encryption）"
+  [enc_none]="无"
+  [enc_x25519]="mlkem768x25519plus（X25519 认证，短链接）"
+  [enc_mlkem768]="mlkem768x25519plus（ML-KEM-768 认证，长链接）"
+  [d_item_sec]="传输安全 (TLS)   : %s"
+  [d_item_sni]="REALITY SNI      : %s"
+  [d_item_target]="REALITY 目标     : %s"
+  [d_item_target_auto]="自动 (%s:443)"
+  [d_item_domain]="域名             : %s"
+  [d_item_target_unused]="(未使用)"
+  [d_item_net_caddy]="传输协议         : xhttp（经 Caddy 固定使用）"
+  [d_item_net]="传输协议         : %s"
+  [d_item_enc]="VLESS Encryption : %s"
+  [d_item_xmode]="XHTTP 模式       : %s   (pad+xmux: %s)"
+  [d_item_maxdiff]="REALITY 时差容许 : %s"
+  [d_item_fp]="指纹伪装         : %s"
+  [d_item_port]="端口             : %s"
+  [d_item_port_caddy]="443 (Caddy)"
+  [item_keys]="密钥处理         : %s"
+  [keys_regen]="应用时重新生成"
+  [keys_keep]="保留现有密钥"
+  [apply_install]=">> 应用并安装"
+  [apply_install_st]=">> 应用并安装  [当前: %s]"
+  [pick_security]="选择传输安全模式"
+  [warn_none_needs_enc]="安全模式设为「无」时必须启用 VLESS Encryption，已自动开启。"
+  [ask_sni]="REALITY SNI 域名（例：www.microsoft.com，不带端口）"
+  [ask_domain_dnsonly]="自有域名（Cloudflare 仅 DNS / 灰云，A 记录 -> %s）"
+  [ask_target]="REALITY 目标 host:port（留空为 %s:443，例：127.0.0.1:8443）"
+  [warn_target_zero]="已将 0.0.0.0 转为 127.0.0.1 (%s) — 0.0.0.0 仅用于监听而非回落目标。"
+  [pick_network]="选择传输协议"
+  [pick_vless_enc]="VLESS Encryption（后量子加密，需 Xray 25.9+ 客户端）"
+  [pick_xhttp_mode]="XHTTP 模式"
+  [pick_xmux]="XHTTP 随机填充 + xmux（抗指纹识别）"
+  [pick_maxdiff]="REALITY maxTimeDiff（防重放时差窗口 ms，0=关闭）"
+  [pick_fp]="uTLS 指纹"
+  [ask_tcp_port]="TCP 端口"
+
+  # CDN menu
+  [cdn_title]="Xray Cloudflare CDN 配置（XHTTP + TLS + VLESS Enc + ECH）"
+  [c_mode_tunnel]="Zero Trust Tunnel（cloudflared，443 端口，免开入站端口）"
+  [c_mode_origin]="Origin CA 证书（直连 :%s，Full strict）"
+  [c_item_mode]="CDN 模式         : %s"
+  [c_item_domain]="CDN 域名         : %s"
+  [c_item_token]="Tunnel Token     : %s"
+  [c_token_set]="已设置 (%d 字符)"
+  [c_item_cert]="Origin 证书/私钥 : %s"
+  [c_item_port_tunnel]="端口             : 443 (Tunnel -> 127.0.0.1:%s)"
+  [c_item_port]="端口             : %s"
+  [c_item_ech]="ECH              : %s"
+  [c_item_addr]="客户端连接地址   : %s"
+  [c_item_guide]="显示 Cloudflare 配置检查清单"
+  [pick_cdn_mode]="选择 Cloudflare CDN 模式"
+  [ask_cdn_domain]="CDN 域名（例：cdn.example.com）"
+  [ask_tunnel_token]="粘贴 Cloudflare Zero Trust Tunnel Token（eyJ...）"
+  [menu_origin_cert]="Origin CA 源站证书"
+  [set_cert_key]="设置证书与私钥"
+  [pem_how]="请选择提供 %s 的方式"
+  [pem_paste]="直接粘贴内容"
+  [pem_file]="指定服务器上的文件路径"
+  [pem_paste_hint]="请粘贴 %s（包含 -----BEGIN/END----- 行），完成后按 Enter:"
+  [pem_path]="文件路径"
+  [pem_not_found]="找不到文件"
+  [pem_bad_cert]="不是有效的证书文件"
+  [pem_bad_key]="不是有效的私钥文件"
+  [pem_saved]="已保存 %s"
+  [cert_ok]="正常，到期时间 %s"
+  [cert_mismatch]="不匹配：证书与私钥无法配对"
+  [pick_cf_port]="Cloudflare HTTPS 端口（443 已被 REALITY 占用）"
+  [pick_ech]="ECH（隐藏真实 SNI 域名，需新版 Xray / Mihomo 客户端）"
+  [ask_cdn_addr]="客户端连接地址（cloudflare-ech.com、自有域名或优选域名/IP）"
+  [pick_cdn_xmode]="XHTTP 模式（Cloudflare 开启 gRPC 时可用 auto，否则选 packet-up）"
+
+  # Self-steal menu
+  [ss_not_found]="在 proxy-setup.sh 同目录下未找到 setup-self-steal.sh（%s）。"
+  [ss_upload_hint]="请将 setup-self-steal.sh 放到与 proxy-setup.sh 相同目录后再打开此菜单。"
+  [ss_not_configured]="未配置"
+  [ss_title]="Nginx Self-Steal（配合 Xray Direct REALITY） [%s]"
+  [ss_edit]="编辑 self-steal.conf（域名、证书模式、端口）"
+  [ss_apply]=">> 应用 Nginx Self-Steal 并接入 Xray"
+  [ss_status]="检查状态与 TLS 1.3 + HTTP/2 握手"
+  [ss_remove]="移除 Nginx Self-Steal"
+
+  # Hysteria2 menu
+  [hy2_title]="Hysteria2（备用） - UDP/QUIC，独立于 Xray 运行"
+  [h_tls_acme]="ACME Let's Encrypt (%s)"
+  [h_tls_self]="自签证书固定 (SNI: %s)"
+  [h_masq_file]="本地伪装网站 (%s)"
+  [h_masq_proxy]="反向代理 (%s)"
+  [h_obfs_sal]="(随机流量，无 HTTP/3 伪装)"
+  [h_obfs_off]="(伪装为 HTTP/3)"
+  [h_auto_bbr]="自动 (BBR)"
+  [h_item_port]="UDP 端口         : %s"
+  [h_item_hop]="端口跳跃         : %s"
+  [h_item_obfs]="混淆模式         : %s %s"
+  [h_item_tls]="TLS 模式         : %s"
+  [h_item_masq]="伪装方式         : %s"
+  [h_item_sniff]="协议嗅探 (ACL)   : %s"
+  [h_item_bw]="客户端上下行     : %s / %s"
+  [h_disable]="停用 Hysteria2"
+  [h_update]="更新 Hysteria2"
+  [ask_udp_port]="UDP 端口"
+  [pick_hop]="端口跳跃（缓解单 UDP 端口被限速的问题）"
+  [ask_hop_range]="跳跃端口范围（起始-结束）"
+  [pick_obfs]="选择混淆模式"
+  [pick_hy2_tls]="TLS 模式（acme = 自有域名 Let's Encrypt；selfsigned = 免域名）"
+  [ask_acme_email]="ACME 邮箱（选填）"
+  [ask_self_sni]="自签证书使用的 SNI"
+  [pick_masq_type]="伪装类型（file = 本地伪装网站；proxy = 反向代理指定网址）"
+  [ask_masq_url]="伪装网址（供浏览器或探测请求响应）"
+  [pick_sniff]="协议嗅探（启用 Hysteria2 域名 ACL / WARP 分流）"
+  [hy2_bw_hint]="留空使用 BBR（推荐）。如需启用 Brutal，请填写实际带宽，例如 '30 mbps' / '100 mbps'。"
+  [ask_up_bw]="客户端上传速度"
+  [ask_down_bw]="客户端下载速度"
+
+  # Tune menu
+  [tune_title]="服务器调优"
+  [t_item_ipv6]="禁用 IPv6        : %s"
+  [t_item_bw]="限速整形 (CAKE)  : %s   (限制服务器下行，建议设为带宽 90%%)"
+  [t_item_bbr]="BBR + TCP/UDP    : %s  (BBR、MTU 探测、16MB UDP 缓冲)"
+  [t_item_ntp]="NTP 时间同步     : %s  (避免 REALITY 时钟偏移报错)"
+  [t_item_swap]="Swap 交换文件    : %s (适用于 512MB RAM VPS)"
+  [t_applied]="已应用"
+  [t_not_applied]="未应用"
+  [t_apply]=">> 应用配置  [当前: %s]"
+  [t_revert]="恢复所有调优"
+  [pick_ipv6]="是否禁用服务器 IPv6？"
+  [ask_bw_cap]="限速值（例：27mbit、50、1gbit，关闭填 off）"
+  [warn_invalid_val]="无效的数值 '%s'"
+  [pick_bbr]="BBR + TCP/UDP 内核参数调优"
+  [pick_ntp]="是否启用 NTP 时间同步？"
+  [pick_swap]="Swap 大小（off = 不创建；512MB RAM 建议选 1G）"
+
+  # WARP menu
+  [warp_title]="WARP 出站（更改分流流量的服务器出口 IP）"
+  [w_item_mode]="模式 : %s   (domains = 仅指定域名，all = 全部流量)"
+  [w_item_domains]="域名 : %s"
+  [w_apply]=">> 应用配置  [当前: %s]"
+  [w_remove]="移除 WARP"
+  [pick_warp_mode]="选择 WARP 模式"
+  [ask_warp_domains]="以空格分隔（例：openai.com netflix.com geosite:openai）"
+
+  # Users menu
+  [users_title]="用户与客户端配置（共 %d 位）"
+  [u_show_default]="显示默认用户配置与二维码"
+  [u_show_one]="显示指定用户配置与二维码"
+  [u_list]="列出所有用户"
+  [u_add]="添加用户 / 设备"
+  [u_remove]="移除用户 / 设备"
+  [pick_user_show]="选择要查看的用户"
+  [ask_new_user]="新用户名（字母、数字、_ 或 -）"
+  [warn_invalid_user]="用户名格式不正确：'%s'"
+  [warn_user_exists]="用户 '%s' 已存在"
+  [ok_user_added]="已添加用户 '%s'，配置文件位于 %s/users/%s/"
+  [warn_only_user]="无法移除唯一的用户。"
+  [pick_user_remove]="选择要移除的用户"
+  [confirm_remove_user]="确定要移除用户 '%s' 并撤销其访问权限吗？"
+  [ok_user_removed]="已移除用户 '%s'"
+
+  # Update menu & updates
+  [update_title]="系统、核心与工具更新"
+  [upd_all]="更新所有系统软件包与代理核心"
+  [upd_xray]="更新 Xray 核心"
+  [upd_hy2]="更新 Hysteria2"
+  [upd_ff]="安装 / 更新 fastfetch   [%s]"
+  [upd_run_ff]="运行 fastfetch"
+  [upd_micro]="安装 / 更新 micro       [%s]"
+  [warn_ff_missing]="尚未安装 fastfetch。"
+  [updating_xray]="正在更新 Xray 核心与地理数据"
+  [xray_updated]="Xray 核心更新完成"
+  [updating_hy2]="正在更新 Hysteria2"
+  [hy2_updated]="Hysteria2 更新完成"
+  [confirm_install_ff]="是否安装 fastfetch（系统信息工具）？"
+  [confirm_install_micro]="是否安装 micro 编辑器（nano 的现代替代品）？"
+  [reboot_required]="已更新内核或 libc，需要重启生效。重启后请重新运行此脚本。"
+  [confirm_reboot]="现在重启吗？"
+
+  # Backup & Uninstall
+  [backup_title]="备份 / 恢复配置"
+  [backup_create]="创建备份"
+  [backup_restore]="从备份文件恢复"
+  [ask_backup_path]="备份文件路径"
+  [uninstall_title]="卸载"
+  [un_xray]="Xray（含其所有节点）"
+  [un_hy2]="Hysteria2"
+  [un_caddy]="Caddy + 伪装网站"
+  [un_tune]="服务器调优"
+  [un_warp]="WARP"
+  [un_all]="全部移除（含配置与客户端文件）"
+  [confirm_un_xray]="确定卸载 Xray 吗？"
+  [confirm_un_hy2]="确定卸载 Hysteria2 吗？"
+  [confirm_un_caddy]="确定移除 Caddy 与 %s 吗？"
+  [confirm_un_all]="真的要移除所有组件与配置吗？"
+  [ok_un_all]="已全部移除。"
+)
+
+T() {
+  local k=$1; shift
+  local fmt
+  case "$UI_LANG" in
+    ja)    fmt=${I18N_JA[$k]:-${I18N_EN[$k]:-$k}} ;;
+    zh-TW) fmt=${I18N_ZHTW[$k]:-${I18N_EN[$k]:-$k}} ;;
+    zh-CN) fmt=${I18N_ZHCN[$k]:-${I18N_EN[$k]:-$k}} ;;
+    *)     fmt=${I18N_EN[$k]:-$k} ;;
+  esac
+  if [ $# -gt 0 ]; then printf "$fmt" "$@"; else printf '%s' "$fmt"; fi
+}
+
+lang_menu() {
+  local def=0
+  case "$UI_LANG" in en) def=0;; ja) def=1;; zh-TW) def=2;; zh-CN) def=3;; esac
+  menu "$(T lang_title)" "$def" \
+    "English" \
+    "日本語" \
+    "繁體中文" \
+    "简体中文" \
+    "$(T back)"
+  case $MENU in
+    0) UI_LANG="en"; save_lang ;;
+    1) UI_LANG="ja"; save_lang ;;
+    2) UI_LANG="zh-TW"; save_lang ;;
+    3) UI_LANG="zh-CN"; save_lang ;;
+    *) return ;;
+  esac
+}
+
 # ----------------------------------------------------------------------------- ui
 if [ -t 1 ]; then
   C_0=$'\e[0m'; C_B=$'\e[1;36m'; C_Y=$'\e[1;33m'; C_R=$'\e[1;31m'; C_G=$'\e[1;32m'
@@ -64,12 +1100,23 @@ pause() {
   if [ -t 0 ]; then
     echo
     printf '%s────────────────────────────────────────────────────────%s\n' "$C_BOX" "$C_0"
-    printf '%s  Press any key to continue...%s' "$C_DIM" "$C_0"
+    printf '%s  %s%s' "$C_DIM" "$(T press_any_key)" "$C_0"
     IFS= read -rsn1 _; echo
   fi
 }
 
 _repeat() { local c=$1 n=$2 s=""; [ "$n" -le 0 ] && return; printf -v s '%*s' "$n" ''; printf '%s' "${s// /$c}"; }
+
+_wlen() { LC_ALL=C.UTF-8 printf '%s' "$1" | wc -L; }
+_wtrunc() {
+  local s=$1 max=$2 w
+  w=$(_wlen "$s")
+  if [ "$w" -le "$max" ]; then printf '%s' "$s"; return; fi
+  while [ "${#s}" -gt 0 ] && [ "$(_wlen "$s")" -gt "$max" ]; do
+    s=${s%?}
+  done
+  printf '%s' "$s"
+}
 
 _dot() { # _dot 1|0 label
   if [ "$1" = 1 ]; then printf '%s●%s %s' "$C_G" "$C_0" "$2"
@@ -77,8 +1124,9 @@ _dot() { # _dot 1|0 label
 }
 
 draw_banner() {
-  local bw=$1 ip=${SERVER_IP:-$(get_ip)} u
+  local bw=$1 ip=${SERVER_IP:-$(get_ip)} u u_lbl
   u=$(user_count 2>/dev/null || echo 1)
+  u_lbl=$(T banner_users)
   local d_lbl="direct" c_lbl="cdn" h_lbl="hy2" w_lbl="warp" t_lbl="tune"
   [ "${D_ENABLED:-0}" = 1 ] && d_lbl="direct:${D_SECURITY}/$(d_net)"
   [ "${C_ENABLED:-0}" = 1 ] && c_lbl="cdn:${C_MODE:-origin}"
@@ -86,15 +1134,15 @@ draw_banner() {
   [ "${W_ENABLED:-0}" = 1 ] && w_lbl="warp:${W_MODE}"
   [ "${T_APPLIED:-0}" = 1 ] && t_lbl="cap:${T_BW}"
 
-  local p1="  proxy-setup v${SCRIPT_VERSION}   IP: ${ip}   Users: ${u}"
+  local p1="  proxy-setup v${SCRIPT_VERSION}   IP: ${ip}   ${u_lbl} ${u}"
   local p2="  ● ${d_lbl}   ● ${c_lbl}   ● ${h_lbl}   ● ${w_lbl}   ● ${t_lbl}"
-  local pad1=$(( bw - 2 - ${#p1} )); [ $pad1 -lt 0 ] && pad1=0
-  local pad2=$(( bw - 2 - ${#p2} )); [ $pad2 -lt 0 ] && pad2=0
+  local pad1=$(( bw - 2 - $(_wlen "$p1") )); [ $pad1 -lt 0 ] && pad1=0
+  local pad2=$(( bw - 2 - $(_wlen "$p2") )); [ $pad2 -lt 0 ] && pad2=0
 
   printf '%s╭%s╮%s\n' "$C_BOX" "$(_repeat '─' $((bw-2)))" "$C_0"
-  printf '%s│%s  %sproxy-setup%s %sv%s%s   %sIP:%s %s%s%s   %sUsers:%s %s%*s%s│%s\n' \
+  printf '%s│%s  %sproxy-setup%s %sv%s%s   %sIP:%s %s%s%s   %s%s%s %s%*s%s│%s\n' \
     "$C_BOX" "$C_0" "$C_B" "$C_0" "$C_DIM" "$SCRIPT_VERSION" "$C_0" \
-    "$C_DIM" "$C_0" "$C_BOLD" "$ip" "$C_0" "$C_DIM" "$C_0" "$u" "$pad1" "" "$C_BOX" "$C_0"
+    "$C_DIM" "$C_0" "$C_BOLD" "$ip" "$C_0" "$C_DIM" "$u_lbl" "$C_0" "$u" "$pad1" "" "$C_BOX" "$C_0"
   printf '%s│%s  %s   %s   %s   %s   %s%*s%s│%s\n' "$C_BOX" "$C_0" \
     "$(_dot "${D_ENABLED:-0}" "$d_lbl")" \
     "$(_dot "${C_ENABLED:-0}" "$c_lbl")" \
@@ -109,7 +1157,10 @@ draw_banner() {
 # Keys: Up/Down, w/s, k/j, number = jump, Enter = select, q/Esc = last item (Back/Exit).
 menu() {
   local title=$1 sel=${2:-0}; shift 2
-  local -a opts=("$@"); local n=${#opts[@]} i key rest first=1 cols bw inner txt pad t tfill
+  local -a opts=("$@") opts_txt=() opts_pad=()
+  local n=${#opts[@]} i key rest first=1 cols bw inner txt pad t tfill hint htxt hpad
+  local l_back l_exit l_cancel
+  l_back=$(T back); l_exit=$(T exit); l_cancel=$(T cancel)
   cols=$(tput cols 2>/dev/null || echo 86)
   bw=$(( cols - 2 )); [ $bw -gt 84 ] && bw=84; [ $bw -lt 60 ] && bw=60
   inner=$(( bw - 12 ))
@@ -118,38 +1169,45 @@ menu() {
     echo; echo "$title"
     for i in "${!opts[@]}"; do printf '  %d) %s\n' $((i+1)) "${opts[$i]}"; done
     while :; do
-      read -r -p "Select [1-$n] (default $((sel+1))): " key || exit 1
+      read -r -p "$(T select_prompt "$n" "$((sel+1))")" key || exit 1
       if [ -z "$key" ]; then MENU=$sel; return; fi
       if [[ $key =~ ^[0-9]+$ ]] && [ "$key" -ge 1 ] && [ "$key" -le "$n" ]; then MENU=$((key-1)); return; fi
     done
   fi
+  for i in "${!opts[@]}"; do
+    txt=$(_wtrunc "${opts[$i]}" "$inner")
+    pad=$(( inner - $(_wlen "$txt") )); [ $pad -lt 0 ] && pad=0
+    opts_txt[$i]=$txt
+    opts_pad[$i]=$pad
+  done
+  t=$(_wtrunc "$title" $((bw-6)))
+  tfill=$(( bw - 5 - $(_wlen "$t") )); [ $tfill -lt 0 ] && tfill=0
+  hint=$(T menu_hint)
+  htxt=$(_wtrunc "$hint" $((bw-4)))
+  hpad=$(( bw - 4 - $(_wlen "$htxt") )); [ $hpad -lt 0 ] && hpad=0
+
   printf '\e[?25l\e[2J\e[H'
   draw_banner "$bw"
   echo
-  t=${title:0:$((bw-6))}
-  tfill=$(( bw - 5 - ${#t} )); [ $tfill -lt 0 ] && tfill=0
   printf '%s╭─ %s%s%s %s╮%s\n' "$C_BOX" "$C_BOLD" "$t" "$C_BOX" "$(_repeat '─' "$tfill")" "$C_0"
   while :; do
     [ $first -eq 0 ] && printf '\e[%dA' $((n + 2))
     first=0
     for i in "${!opts[@]}"; do
-      txt=${opts[$i]:0:$inner}
-      pad=$(( inner - ${#txt} ))
+      txt=${opts_txt[$i]}
+      pad=${opts_pad[$i]}
       printf '\r\e[2K%s│%s ' "$C_BOX" "$C_0"
       if [ "$i" -eq "$sel" ]; then
         printf '%s ▸ %2d. %s%*s %s' "$C_SEL" $((i+1)) "$txt" "$pad" "" "$C_0"
       elif [[ $txt == '>> '* ]]; then
         printf '   %s%2d.%s %s%s%s%*s ' "$C_DIM" $((i+1)) "$C_0" "$C_G" "$txt" "$C_0" "$pad" ""
-      elif [ "$txt" = "Back" ] || [ "$txt" = "Exit" ] || [ "$txt" = "Cancel" ]; then
+      elif [ "$txt" = "$l_back" ] || [ "$txt" = "$l_exit" ] || [ "$txt" = "$l_cancel" ] || [ "$txt" = "Back" ] || [ "$txt" = "Exit" ] || [ "$txt" = "Cancel" ]; then
         printf '   %s%2d. %s%s%*s ' "$C_DIM" $((i+1)) "$txt" "$C_0" "$pad" ""
       else
         printf '   %s%2d.%s %s%*s ' "$C_DIM" $((i+1)) "$C_0" "$txt" "$pad" ""
       fi
       printf ' %s│%s\n' "$C_BOX" "$C_0"
     done
-    local hint="↑↓/ws move · Enter select · 1-9 jump · q back"
-    local htxt=${hint:0:$((bw-4))}
-    local hpad=$(( bw - 4 - ${#htxt} )); [ $hpad -lt 0 ] && hpad=0
     printf '\r\e[2K%s├%s┤%s\n' "$C_BOX" "$(_repeat '─' $((bw-2)))" "$C_0"
     printf '\r\e[2K%s│%s %s%s%*s%s %s│%s\n' "$C_BOX" "$C_0" "$C_DIM" "$htxt" "$hpad" "" "$C_0" "$C_BOX" "$C_0"
     printf '\r\e[2K%s╰%s╯%s' "$C_BOX" "$(_repeat '─' $((bw-2)))" "$C_0"
@@ -196,7 +1254,7 @@ confirm() {
 }
 
 # run a function in a subshell with errexit; errors return to the menu instead of killing it
-run_step() { ( set -e; "$@" ); local rc=$?; [ $rc -ne 0 ] && warn "Step failed (exit $rc)."; return $rc; }
+run_step() { ( set -e; "$@" ); local rc=$?; [ $rc -ne 0 ] && warn "$(T step_failed "$rc")"; return $rc; }
 
 # --------------------------------------------------------------------------- state
 save_env() { # save_env file VAR...
@@ -293,7 +1351,7 @@ port_busy() { # port_busy 443 tcp  -> prints owning process if something else li
   ss -Hlnp $flag "sport = :$1" 2>/dev/null | grep -o 'users:(("[^"]*"' | head -n1 | cut -d'"' -f2
 }
 
-need_root() { [ "$(id -u)" -eq 0 ] || die "Please run as root (use: sudo -i)"; }
+need_root() { [ "$(id -u)" -eq 0 ] || die "$(T need_root)"; }
 
 check_os() {
   [ -f /etc/os-release ] || die "Unsupported OS"
@@ -308,6 +1366,20 @@ check_os() {
 BASE_PKGS="curl wget jq openssl ca-certificates qrencode iproute2 iptables unzip tar gnupg cron
  debian-keyring debian-archive-keyring apt-transport-https dnsutils lsof socat"
 
+update_xray_core() {
+  say "$(T updating_xray)"
+  bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
+  systemctl restart xray 2>/dev/null || true
+  ok "$(T xray_updated)"
+}
+
+update_hy2_core() {
+  say "$(T updating_hy2)"
+  bash <(curl -fsSL https://get.hy2.sh/)
+  systemctl restart hysteria-server 2>/dev/null || true
+  ok "$(T hy2_updated)"
+}
+
 do_system_update() {
   say "Refreshing package lists"
   apt-get update -y
@@ -319,30 +1391,26 @@ do_system_update() {
   apt-get -y autoremove --purge
   apt-get -y clean
   if command -v xray >/dev/null 2>&1; then
-    say "Updating Xray core + geodata"
-    bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
-    systemctl restart xray 2>/dev/null || true
+    update_xray_core
   fi
   if command -v hysteria >/dev/null 2>&1; then
-    say "Updating Hysteria2"
-    bash <(curl -fsSL https://get.hy2.sh/)
-    systemctl restart hysteria-server 2>/dev/null || true
+    update_hy2_core
   fi
   mkdir -p "$STATE"; date +%s > "$STATE/.last-update"
   ok "System is up to date"
   if [ -t 0 ] && ! command -v fastfetch >/dev/null 2>&1; then
-    if confirm "Install fastfetch (system info tool)?"; then
+    if confirm "$(T confirm_install_ff)"; then
       install_fastfetch
     fi
   fi
   if [ -t 0 ] && ! command -v micro >/dev/null 2>&1; then
-    if confirm "Install micro editor (modern alternative to nano)?"; then
+    if confirm "$(T confirm_install_micro)"; then
       install_micro
     fi
   fi
   if [ -f /var/run/reboot-required ]; then
-    warn "A reboot is required (new kernel/libc). Re-run this script after the reboot."
-    if [ -t 0 ] && confirm "Reboot now?"; then reboot; fi
+    warn "$(T reboot_required)"
+    if [ -t 0 ] && confirm "$(T confirm_reboot)"; then reboot; fi
   fi
 }
 
@@ -1378,48 +2446,48 @@ direct_menu() {
   load_all
   local sel=0 regen=0 lbl_sec lbl_enc
   while :; do
-    case "$D_SECURITY" in reality) lbl_sec="REALITY (no domain, borrows SNI)";; tls) lbl_sec="TLS (own domain + Caddy + real cert)";; none) lbl_sec="none (VLESS Encryption only, looks random)";; esac
-    case "$D_ENC" in none) lbl_enc="none";; x25519) lbl_enc="mlkem768x25519plus (X25519 auth, short link)";; mlkem768) lbl_enc="mlkem768x25519plus (ML-KEM-768 auth, long link)";; esac
-    local items=("Security (TLS)   : $lbl_sec")
+    case "$D_SECURITY" in reality) lbl_sec=$(T d_sec_reality);; tls) lbl_sec=$(T d_sec_tls);; none) lbl_sec=$(T d_sec_none);; esac
+    case "$D_ENC" in none) lbl_enc=$(T enc_none);; x25519) lbl_enc=$(T enc_x25519);; mlkem768) lbl_enc=$(T enc_mlkem768);; esac
+    local items=("$(T d_item_sec "$lbl_sec")")
     if [ "$D_SECURITY" = reality ]; then
-      items+=("REALITY SNI      : $D_SNI"
-              "REALITY target   : ${D_TARGET:-auto ($D_SNI:443)}")
+      items+=("$(T d_item_sni "$D_SNI")"
+              "$(T d_item_target "${D_TARGET:-$(T d_item_target_auto "$D_SNI")}")")
     else
-      items+=("Domain           : ${D_DOMAIN:-<not set>}"
-              "REALITY target   : (not used)")
+      items+=("$(T d_item_domain "${D_DOMAIN:-$(T not_set)}")"
+              "$(T d_item_target "$(T d_item_target_unused)")")
     fi
-    if [ "$D_SECURITY" = tls ]; then items+=("Network          : xhttp (required behind Caddy)"); else items+=("Network          : $D_NETWORK"); fi
-    items+=("VLESS Encryption : $lbl_enc"
-            "XHTTP mode       : $D_XMODE   (pad+xmux: $D_XMUX)"
-            "REALITY maxDiff  : $([ "${D_MAXDIFF:-0}" -gt 0 ] && echo "${D_MAXDIFF}ms" || echo "off")"
-            "Fingerprint      : $D_FP"
-            "Port             : $([ "$D_SECURITY" = tls ] && echo "443 (Caddy)" || echo "$D_PORT")"
-            "Keys             : $([ $regen = 1 ] && echo "REGENERATE on apply" || echo "keep existing (if any)")"
-            ">> Apply & install"
-            "Back")
-    menu "Xray direct profile  (defaults = your old script: REALITY + raw TCP + Vision, SNI www.microsoft.com)" "$sel" "${items[@]}"
+    if [ "$D_SECURITY" = tls ]; then items+=("$(T d_item_net_caddy)"); else items+=("$(T d_item_net "$D_NETWORK")"); fi
+    items+=("$(T d_item_enc "$lbl_enc")"
+            "$(T d_item_xmode "$D_XMODE" "$D_XMUX")"
+            "$(T d_item_maxdiff "$([ "${D_MAXDIFF:-0}" -gt 0 ] && echo "${D_MAXDIFF}ms" || T off)")"
+            "$(T d_item_fp "$D_FP")"
+            "$(T d_item_port "$([ "$D_SECURITY" = tls ] && T d_item_port_caddy || echo "$D_PORT")")"
+            "$(T item_keys "$([ $regen = 1 ] && T keys_regen || T keys_keep)")"
+            "$(T apply_install)"
+            "$(T back)")
+    menu "$(T direct_title)" "$sel" "${items[@]}"
     sel=$MENU
     case $MENU in
-      0) pick "Security" "$D_SECURITY" reality tls none; D_SECURITY=$PICK
-         [ "$D_SECURITY" = none ] && [ "$D_ENC" = none ] && D_ENC=x25519 && warn "Security 'none' needs VLESS Encryption - enabled it." ;;
-      1) if [ "$D_SECURITY" = reality ]; then ask "REALITY SNI domain (e.g. www.microsoft.com, no :port)" "$D_SNI"; D_SNI=$ANS
-         else ask "Your domain (Cloudflare DNS-only / grey cloud, A record -> $(get_ip))" "$D_DOMAIN"; D_DOMAIN=$ANS; fi ;;
+      0) pick "$(T pick_security)" "$D_SECURITY" reality tls none; D_SECURITY=$PICK
+         [ "$D_SECURITY" = none ] && [ "$D_ENC" = none ] && D_ENC=x25519 && warn "$(T warn_none_needs_enc)" ;;
+      1) if [ "$D_SECURITY" = reality ]; then ask "$(T ask_sni)" "$D_SNI"; D_SNI=$ANS
+         else ask "$(T ask_domain_dnsonly "$(get_ip)")" "$D_DOMAIN"; D_DOMAIN=$ANS; fi ;;
       2) if [ "$D_SECURITY" = reality ]; then
-           ask "REALITY target host:port (leave empty for $D_SNI:443; e.g. 127.0.0.1:8443)" "$D_TARGET"
+           ask "$(T ask_target "$D_SNI")" "$D_TARGET"
            if [[ $ANS == 0.0.0.0:* ]]; then
              ANS="127.0.0.1:${ANS#0.0.0.0:}"
-             warn "Converted 0.0.0.0 to 127.0.0.1 ($ANS) - 0.0.0.0 is a listen address, not a dial target."
+             warn "$(T warn_target_zero "$ANS")"
            fi
            D_TARGET=$ANS
          fi ;;
-      3) [ "$D_SECURITY" != tls ] && { pick "Network" "$D_NETWORK" tcp xhttp; D_NETWORK=$PICK; } ;;
-      4) pick "VLESS Encryption (post-quantum, Xray 25.9+ clients only)" "$D_ENC" none x25519 mlkem768; D_ENC=$PICK
-         [ "$D_SECURITY" = none ] && [ "$D_ENC" = none ] && D_ENC=x25519 && warn "Security 'none' needs VLESS Encryption." ;;
-      5) pick "XHTTP mode" "$D_XMODE" auto packet-up stream-up stream-one; D_XMODE=$PICK
-         pick "XHTTP randomized padding + xmux (anti-fingerprint)" "$D_XMUX" on off; D_XMUX=$PICK ;;
-      6) pick "REALITY maxTimeDiff (anti-replay clock window, ms; 0=off)" "$D_MAXDIFF" 60000 120000 0; D_MAXDIFF=$PICK ;;
-      7) pick "uTLS fingerprint" "$D_FP" $FINGERPRINTS; D_FP=$PICK ;;
-      8) [ "$D_SECURITY" != tls ] && { ask "TCP port" "$D_PORT"; [[ $ANS =~ ^[0-9]+$ ]] && D_PORT=$ANS; } ;;
+      3) [ "$D_SECURITY" != tls ] && { pick "$(T pick_network)" "$D_NETWORK" tcp xhttp; D_NETWORK=$PICK; } ;;
+      4) pick "$(T pick_vless_enc)" "$D_ENC" none x25519 mlkem768; D_ENC=$PICK
+         [ "$D_SECURITY" = none ] && [ "$D_ENC" = none ] && D_ENC=x25519 && warn "$(T warn_none_needs_enc)" ;;
+      5) pick "$(T pick_xhttp_mode)" "$D_XMODE" auto packet-up stream-up stream-one; D_XMODE=$PICK
+         pick "$(T pick_xmux)" "$D_XMUX" on off; D_XMUX=$PICK ;;
+      6) pick "$(T pick_maxdiff)" "$D_MAXDIFF" 60000 120000 0; D_MAXDIFF=$PICK ;;
+      7) pick "$(T pick_fp)" "$D_FP" $FINGERPRINTS; D_FP=$PICK ;;
+      8) [ "$D_SECURITY" != tls ] && { ask "$(T ask_tcp_port)" "$D_PORT"; [[ $ANS =~ ^[0-9]+$ ]] && D_PORT=$ANS; } ;;
       9) regen=$((1 - regen)) ;;
       10) REGEN=$regen run_step apply_direct && { load_all; regen=0; }; pause ;;
       11) return ;;
@@ -1433,29 +2501,33 @@ direct_menu() {
 read_pem() { # read_pem target "label" kind(cert|key)
   local target=$1 label=$2 kind=$3 src line tmp
   tmp=$(mktemp)
-  menu "$label - how do you want to provide it?" 0 "Paste it here" "Path to a file on this server" "Cancel"
+  menu "$(T pem_how "$label")" 0 "$(T pem_paste)" "$(T pem_file)" "$(T cancel)"
   case $MENU in
-    0) echo "Paste the $label (including -----BEGIN/END----- lines), then press Enter:"
+    0) echo "$(T pem_paste_hint "$label")"
        while IFS= read -r line; do
          printf '%s\n' "$line" >> "$tmp"
          [[ $line == -----END* ]] && break
        done ;;
-    1) ask "Path" ""; src=$ANS; [ -f "$src" ] || { rm -f "$tmp"; warn "File not found"; return 1; }; cp "$src" "$tmp" ;;
+    1) ask "$(T pem_path)" ""; src=$ANS; [ -f "$src" ] || { rm -f "$tmp"; warn "$(T pem_not_found)"; return 1; }; cp "$src" "$tmp" ;;
     *) rm -f "$tmp"; return 1 ;;
   esac
-  if [ "$kind" = cert ]; then openssl x509 -in "$tmp" -noout 2>/dev/null || { rm -f "$tmp"; warn "Not a valid certificate"; return 1; }
-  else openssl pkey -in "$tmp" -noout 2>/dev/null || { rm -f "$tmp"; warn "Not a valid private key"; return 1; }; fi
+  if [ "$kind" = cert ]; then openssl x509 -in "$tmp" -noout 2>/dev/null || { rm -f "$tmp"; warn "$(T pem_bad_cert)"; return 1; }
+  else openssl pkey -in "$tmp" -noout 2>/dev/null || { rm -f "$tmp"; warn "$(T pem_bad_key)"; return 1; }; fi
   mkdir -p "$STATE"; mv "$tmp" "$target"; chmod 600 "$target"
-  ok "$label saved"
+  ok "$(T pem_saved "$label")"
 }
 
 cert_status() {
-  [ -f "$STATE/cdn-cert.pem" ] && [ -f "$STATE/cdn-key.pem" ] || { echo "<not set>"; return; }
-  local a b
+  [ -f "$STATE/cdn-cert.pem" ] && [ -f "$STATE/cdn-key.pem" ] || { T not_set; echo; return 1; }
+  local a b exp
   a=$(openssl x509 -in "$STATE/cdn-cert.pem" -noout -pubkey 2>/dev/null | sha256sum)
   b=$(openssl pkey -in "$STATE/cdn-key.pem" -pubout 2>/dev/null | sha256sum)
-  if [ "$a" = "$b" ]; then echo "OK, expires $(openssl x509 -in "$STATE/cdn-cert.pem" -noout -enddate | cut -d= -f2)"
-  else echo "MISMATCH: cert and key do not belong together"; fi
+  if [ "$a" = "$b" ]; then
+    exp=$(openssl x509 -in "$STATE/cdn-cert.pem" -noout -enddate | cut -d= -f2)
+    T cert_ok "$exp"; echo; return 0
+  else
+    T cert_mismatch; echo; return 1
+  fi
 }
 
 cdn_guide() {
@@ -1499,7 +2571,7 @@ apply_cdn() {
     if [ -n "$busy" ] && [ "$busy" != caddy ]; then die "Local TCP port ${C_TUNNEL_PORT:-8088} is used by '$busy'"; fi
   else
     [ -f "$STATE/cdn-cert.pem" ] && [ -f "$STATE/cdn-key.pem" ] || die "Set the Cloudflare Origin certificate + key first"
-    [[ "$(cert_status)" == OK* ]] || die "Certificate problem: $(cert_status)"
+    cert_status >/dev/null || die "Certificate problem: $(cert_status)"
     local busy; busy=$(port_busy "$C_PORT" tcp)
     if [ -n "$busy" ] && [ "$busy" != caddy ]; then die "TCP port $C_PORT is used by '$busy'"; fi
   fi
@@ -1525,54 +2597,54 @@ cdn_menu() {
   load_all
   local sel=0 regen=0 lbl_enc lbl_mode lbl_cred lbl_port
   while :; do
-    case "$C_ENC" in none) lbl_enc="none";; x25519) lbl_enc="mlkem768x25519plus (X25519 auth, short link)";; mlkem768) lbl_enc="mlkem768x25519plus (ML-KEM-768 auth, long link)";; esac
+    case "$C_ENC" in none) lbl_enc=$(T enc_none);; x25519) lbl_enc=$(T enc_x25519);; mlkem768) lbl_enc=$(T enc_mlkem768);; esac
     if [ "$C_MODE" = tunnel ]; then
-      lbl_mode="Zero Trust Tunnel (cloudflared, port 443, no open ports)"
-      lbl_cred="Tunnel token     : $([ -n "$C_TOKEN" ] && echo "set (${#C_TOKEN} chars)" || echo "<not set>")"
-      lbl_port="Port             : 443 (via Tunnel -> 127.0.0.1:${C_TUNNEL_PORT:-8088})"
+      lbl_mode=$(T c_mode_tunnel)
+      lbl_cred=$(T c_item_token "$([ -n "$C_TOKEN" ] && T c_token_set "${#C_TOKEN}" || T not_set)")
+      lbl_port=$(T c_item_port_tunnel "${C_TUNNEL_PORT:-8088}")
     else
-      lbl_mode="Origin CA cert (direct to :$C_PORT, Full strict)"
-      lbl_cred="Origin cert/key  : $(cert_status)"
-      lbl_port="Port             : $C_PORT"
+      lbl_mode=$(T c_mode_origin "$C_PORT")
+      lbl_cred=$(T c_item_cert "$(cert_status || true)")
+      lbl_port=$(T c_item_port "$C_PORT")
     fi
     local items=(
-      "CDN mode         : $lbl_mode"
-      "CDN domain       : ${C_DOMAIN:-<not set>}"
+      "$(T c_item_mode "$lbl_mode")"
+      "$(T c_item_domain "${C_DOMAIN:-$(T not_set)}")"
       "$lbl_cred"
       "$lbl_port"
-      "ECH              : $C_ECH"
-      "Client address   : $C_ADDR"
-      "VLESS Encryption : $lbl_enc"
-      "XHTTP mode       : $C_XMODE   (pad+xmux: $C_XMUX)"
-      "Fingerprint      : $C_FP"
-      "Keys             : $([ $regen = 1 ] && echo "REGENERATE on apply" || echo "keep existing (if any)")"
-      "Show Cloudflare checklist"
-      ">> Apply & install"
-      "Back")
-    menu "Xray Cloudflare CDN profile  (XHTTP + TLS + VLESS Encryption + ECH, fake website)" "$sel" "${items[@]}"
+      "$(T c_item_ech "$C_ECH")"
+      "$(T c_item_addr "$C_ADDR")"
+      "$(T d_item_enc "$lbl_enc")"
+      "$(T d_item_xmode "$C_XMODE" "$C_XMUX")"
+      "$(T d_item_fp "$C_FP")"
+      "$(T item_keys "$([ $regen = 1 ] && T keys_regen || T keys_keep)")"
+      "$(T c_item_guide)"
+      "$(T apply_install)"
+      "$(T back)")
+    menu "$(T cdn_title)" "$sel" "${items[@]}"
     sel=$MENU
     case $MENU in
-      0) pick "Cloudflare CDN mode" "$C_MODE" origin tunnel; C_MODE=$PICK ;;
-      1) ask "CDN domain (e.g. cdn.example.com)" "$C_DOMAIN"; C_DOMAIN=$ANS
+      0) pick "$(T pick_cdn_mode)" "$C_MODE" origin tunnel; C_MODE=$PICK ;;
+      1) ask "$(T ask_cdn_domain)" "$C_DOMAIN"; C_DOMAIN=$ANS
          [ "$C_ECH" = off ] && C_ADDR=$C_DOMAIN ;;
       2) if [ "$C_MODE" = tunnel ]; then
-           ask "Paste Cloudflare Zero Trust Tunnel token (eyJ...)" "$C_TOKEN"
+           ask "$(T ask_tunnel_token)" "$C_TOKEN"
            # strip accidental "cloudflared service install " prefix if user pasted full command
            ANS=${ANS##* }
            C_TOKEN=$ANS
          else
-           menu "Origin certificate" 0 "Set certificate + private key" "Back"
+           menu "$(T menu_origin_cert)" 0 "$(T set_cert_key)" "$(T back)"
            if [ "$MENU" = 0 ]; then read_pem "$STATE/cdn-cert.pem" "Origin CERTIFICATE" cert && read_pem "$STATE/cdn-key.pem" "Origin PRIVATE KEY" key; pause; fi
          fi ;;
-      3) if [ "$C_MODE" != tunnel ]; then pick "Cloudflare HTTPS port (443 is taken by REALITY)" "$C_PORT" $CF_HTTPS_PORTS; C_PORT=$PICK; fi ;;
-      4) pick "ECH (hides your domain from the GFW; needs a recent Xray/mihomo client)" "$C_ECH" on off; C_ECH=$PICK
+      3) if [ "$C_MODE" != tunnel ]; then pick "$(T pick_cf_port)" "$C_PORT" $CF_HTTPS_PORTS; C_PORT=$PICK; fi ;;
+      4) pick "$(T pick_ech)" "$C_ECH" on off; C_ECH=$PICK
          if [ "$C_ECH" = on ]; then [ "$C_ADDR" = "$C_DOMAIN" ] && C_ADDR=cloudflare-ech.com
          else [ "$C_ADDR" = cloudflare-ech.com ] && C_ADDR=${C_DOMAIN:-cloudflare-ech.com}; fi ;;
-      5) ask "Address clients dial (cloudflare-ech.com, your domain, or a CF-optimized domain/IP)" "$C_ADDR"; C_ADDR=$ANS ;;
-      6) pick "VLESS Encryption" "$C_ENC" x25519 mlkem768 none; C_ENC=$PICK ;;
-      7) pick "XHTTP mode (auto works with gRPC enabled on Cloudflare; packet-up works everywhere)" "$C_XMODE" auto packet-up stream-up; C_XMODE=$PICK
-         pick "XHTTP randomized padding + xmux (anti-fingerprint)" "$C_XMUX" on off; C_XMUX=$PICK ;;
-      8) pick "uTLS fingerprint" "$C_FP" $FINGERPRINTS; C_FP=$PICK ;;
+      5) ask "$(T ask_cdn_addr)" "$C_ADDR"; C_ADDR=$ANS ;;
+      6) pick "$(T pick_vless_enc)" "$C_ENC" x25519 mlkem768 none; C_ENC=$PICK ;;
+      7) pick "$(T pick_cdn_xmode)" "$C_XMODE" auto packet-up stream-up; C_XMODE=$PICK
+         pick "$(T pick_xmux)" "$C_XMUX" on off; C_XMUX=$PICK ;;
+      8) pick "$(T pick_fp)" "$C_FP" $FINGERPRINTS; C_FP=$PICK ;;
       9) regen=$((1 - regen)) ;;
       10) cdn_guide; pause ;;
       11) REGEN=$regen run_step apply_cdn && { load_all; regen=0; }; pause ;;
@@ -1588,24 +2660,25 @@ self_steal_menu() {
   local ss sel=0
   ss="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/setup-self-steal.sh"
   if [ ! -f "$ss" ]; then
-    warn "setup-self-steal.sh not found next to proxy-setup.sh ($ss)."
-    echo "Upload setup-self-steal.sh into the same directory as proxy-setup.sh, then open this menu again."
+    warn "$(T ss_not_found "$ss")"
+    echo "$(T ss_upload_hint)"
     pause; return
   fi
   while :; do
-    local st="not configured"
+    local st
+    st=$(T ss_not_configured)
     if [ -f "$STATE/self-steal.conf" ]; then
       local dom lis
       dom=$(sed -n 's/^SS_DOMAIN="\([^"]*\)"/\1/p' "$STATE/self-steal.conf" | head -n1)
       lis=$(sed -n 's/^SS_LISTEN="\([^"]*\)"/\1/p' "$STATE/self-steal.conf" | head -n1)
-      st="${dom:-<no domain>} -> ${lis:-127.0.0.1:8444}"
+      st="${dom:-$(T not_set)} -> ${lis:-127.0.0.1:8444}"
     fi
-    menu "Nginx Self-Steal (for Xray Direct REALITY)  [$st]" "$sel" \
-      "Edit self-steal.conf (domain, cert mode, port)" \
-      ">> Apply Nginx self-steal & wire into Xray" \
-      "Check status & TLS 1.3 + HTTP/2 handshake" \
-      "Remove Nginx self-steal" \
-      "Back"
+    menu "$(T ss_title "$st")" "$sel" \
+      "$(T ss_edit)" \
+      "$(T ss_apply)" \
+      "$(T ss_status)" \
+      "$(T ss_remove)" \
+      "$(T back)"
     sel=$MENU
     case $MENU in
       0) bash "$ss" init ;;
@@ -1621,18 +2694,19 @@ xray_menu() {
   local sel=0
   while :; do
     load_all
-    local sd="off" sc="off" ss_lbl="off"
-    [ "$D_ENABLED" = 1 ] && sd="ON  $D_SECURITY/$(d_net)/enc=$D_ENC :$([ "$D_SECURITY" = tls ] && echo 443 || echo "$D_PORT")"
-    [ "$C_ENABLED" = 1 ] && sc="ON  $C_MODE $C_DOMAIN:$(c_client_port) ech=$C_ECH enc=$C_ENC"
+    local sd sc ss_lbl
+    sd=$(T off); sc=$(T off); ss_lbl=$(T off)
+    [ "$D_ENABLED" = 1 ] && sd="$(T on)  $D_SECURITY/$(d_net)/enc=$D_ENC :$([ "$D_SECURITY" = tls ] && echo 443 || echo "$D_PORT")"
+    [ "$C_ENABLED" = 1 ] && sc="$(T on)  $C_MODE $C_DOMAIN:$(c_client_port) ech=$C_ECH enc=$C_ENC"
     [ -n "$D_TARGET" ] && ss_lbl="$D_SNI -> $D_TARGET"
-    menu "Xray (main)" "$sel" \
-      "Direct profile      [$sd]" \
-      "Cloudflare CDN      [$sc]" \
-      "Self-steal (Nginx)  [$ss_lbl]" \
-      "Disable direct profile" \
-      "Disable CDN profile" \
-      "Update Xray core" \
-      "Back"
+    menu "$(T xray_title)" "$sel" \
+      "$(T xray_direct)      [$sd]" \
+      "$(T xray_cdn)      [$sc]" \
+      "$(T xray_self_steal)  [$ss_lbl]" \
+      "$(T xray_disable_direct)" \
+      "$(T xray_disable_cdn)" \
+      "$(T xray_update)" \
+      "$(T back)"
     sel=$MENU
     case $MENU in
       0) direct_menu ;;
@@ -1640,7 +2714,7 @@ xray_menu() {
       2) self_steal_menu ;;
       3) run_step remove_direct; pause ;;
       4) run_step remove_cdn; pause ;;
-      5) run_step bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install && systemctl restart xray; pause ;;
+      5) run_step update_xray_core; pause ;;
       6) return ;;
     esac
   done
@@ -1850,47 +2924,53 @@ hy2_menu() {
   load_all
   local sel=0 regen=0
   while :; do
-    local st="off" tls_lbl masq_lbl; [ "$H_ENABLED" = 1 ] && st="ON"
-    if [ "$H_TLS" = acme ]; then tls_lbl="ACME Let's Encrypt ($H_DOMAIN)"
-    else tls_lbl="self-signed pinned (SNI: $H_SNI)"; fi
-    if [ "$H_MASQ_TYPE" = file ]; then masq_lbl="local fake site ($SITE_DIR)"
-    else masq_lbl="proxy ($H_MASQ)"; fi
+    local st tls_lbl masq_lbl hop_lbl obfs_note
+    st=$([ "$H_ENABLED" = 1 ] && T on || T off)
+    if [ "$H_TLS" = acme ]; then tls_lbl=$(T h_tls_acme "$H_DOMAIN")
+    else tls_lbl=$(T h_tls_self "$H_SNI"); fi
+    if [ "$H_MASQ_TYPE" = file ]; then masq_lbl=$(T h_masq_file "$SITE_DIR")
+    else masq_lbl=$(T h_masq_proxy "$H_MASQ"); fi
+    hop_lbl="$H_HOP"
+    [ "$H_HOP" = on ] && hop_lbl="$H_HOP ($H_HOP_RANGE)"
+    obfs_note=$([ "$H_OBFS" = salamander ] && T h_obfs_sal || T h_obfs_off)
     local items=(
-      "Port (UDP)       : $H_PORT"
-      "Port hopping     : $H_HOP $([ "$H_HOP" = on ] && echo "($H_HOP_RANGE)")"
-      "Obfuscation      : $H_OBFS $([ "$H_OBFS" = salamander ] && echo "(looks random, no HTTP/3 masquerade)" || echo "(looks like HTTP/3)")"
-      "TLS mode         : $tls_lbl"
-      "Masquerade       : $masq_lbl"
-      "Sniffing (ACL)   : $H_SNIFF"
-      "Client up/down   : ${H_UP:-auto (BBR)} / ${H_DOWN:-auto (BBR)}"
-      "Keys             : $([ $regen = 1 ] && echo "REGENERATE on apply" || echo "keep existing (if any)")"
-      ">> Apply & install   [currently $st]"
-      "Disable Hysteria2"
-      "Back")
-    menu "Hysteria2 (backup)  - UDP/QUIC, independent from Xray" "$sel" "${items[@]}"
+      "$(T h_item_port "$H_PORT")"
+      "$(T h_item_hop "$hop_lbl")"
+      "$(T h_item_obfs "$H_OBFS" "$obfs_note")"
+      "$(T h_item_tls "$tls_lbl")"
+      "$(T h_item_masq "$masq_lbl")"
+      "$(T h_item_sniff "$H_SNIFF")"
+      "$(T h_item_bw "${H_UP:-$(T h_auto_bbr)}" "${H_DOWN:-$(T h_auto_bbr)}")"
+      "$(T item_keys "$([ $regen = 1 ] && T keys_regen || T keys_keep)")"
+      "$(T apply_install_st "$st")"
+      "$(T h_disable)"
+      "$(T h_update)"
+      "$(T back)")
+    menu "$(T hy2_title)" "$sel" "${items[@]}"
     sel=$MENU
     case $MENU in
-      0) ask "UDP port" "$H_PORT"; [[ $ANS =~ ^[0-9]+$ ]] && H_PORT=$ANS ;;
-      1) pick "Port hopping (helps when one UDP port gets throttled)" "$H_HOP" off on; H_HOP=$PICK
-         if [ "$H_HOP" = on ]; then ask "Port range (start-end)" "$H_HOP_RANGE"; [[ $ANS =~ ^[0-9]+-[0-9]+$ ]] && H_HOP_RANGE=$ANS; fi ;;
-      2) pick "Obfuscation" "$H_OBFS" off salamander; H_OBFS=$PICK ;;
-      3) pick "TLS mode (acme = real Let's Encrypt cert with own domain; selfsigned = no domain)" "$H_TLS" selfsigned acme; H_TLS=$PICK
+      0) ask "$(T ask_udp_port)" "$H_PORT"; [[ $ANS =~ ^[0-9]+$ ]] && H_PORT=$ANS ;;
+      1) pick "$(T pick_hop)" "$H_HOP" off on; H_HOP=$PICK
+         if [ "$H_HOP" = on ]; then ask "$(T ask_hop_range)" "$H_HOP_RANGE"; [[ $ANS =~ ^[0-9]+-[0-9]+$ ]] && H_HOP_RANGE=$ANS; fi ;;
+      2) pick "$(T pick_obfs)" "$H_OBFS" off salamander; H_OBFS=$PICK ;;
+      3) pick "$(T pick_hy2_tls)" "$H_TLS" selfsigned acme; H_TLS=$PICK
          if [ "$H_TLS" = acme ]; then
-           ask "Domain (DNS-only / grey cloud A record -> $(get_ip))" "$H_DOMAIN"; H_DOMAIN=$ANS
-           ask "ACME email (optional)" "$H_EMAIL"; H_EMAIL=$ANS
+           ask "$(T ask_domain_dnsonly "$(get_ip)")" "$H_DOMAIN"; H_DOMAIN=$ANS
+           ask "$(T ask_acme_email)" "$H_EMAIL"; H_EMAIL=$ANS
          else
-           ask "SNI for the self-signed cert" "$H_SNI"; H_SNI=$ANS
+           ask "$(T ask_self_sni)" "$H_SNI"; H_SNI=$ANS
          fi ;;
-      4) pick "Masquerade type (file = serve local fake site over HTTP/3; proxy = reverse-proxy URL)" "$H_MASQ_TYPE" proxy file; H_MASQ_TYPE=$PICK
-         [ "$H_MASQ_TYPE" = proxy ] && { ask "Masquerade URL (served to browsers/probes)" "$H_MASQ"; H_MASQ=$ANS; } ;;
-      5) pick "Protocol sniffing (enables domain ACL/WARP routing in Hysteria2)" "$H_SNIFF" on off; H_SNIFF=$PICK ;;
-      6) echo "Leave empty for BBR (recommended). Set e.g. '30 mbps' / '100 mbps' to use Brutal (your real line speed)."
-         ask "Client upload (your upload speed)" "$H_UP"; H_UP=$ANS
-         ask "Client download (your download speed)" "$H_DOWN"; H_DOWN=$ANS ;;
+      4) pick "$(T pick_masq_type)" "$H_MASQ_TYPE" proxy file; H_MASQ_TYPE=$PICK
+         [ "$H_MASQ_TYPE" = proxy ] && { ask "$(T ask_masq_url)" "$H_MASQ"; H_MASQ=$ANS; } ;;
+      5) pick "$(T pick_sniff)" "$H_SNIFF" on off; H_SNIFF=$PICK ;;
+      6) echo "$(T hy2_bw_hint)"
+         ask "$(T ask_up_bw)" "$H_UP"; H_UP=$ANS
+         ask "$(T ask_down_bw)" "$H_DOWN"; H_DOWN=$ANS ;;
       7) regen=$((1 - regen)) ;;
       8) REGEN=$regen run_step apply_hy2 && { load_all; regen=0; }; pause ;;
       9) run_step remove_hy2; pause; load_all ;;
-      10) return ;;
+      10) run_step update_hy2_core; pause ;;
+      11) return ;;
     esac
   done
 }
@@ -2058,26 +3138,26 @@ tune_menu() {
   load_all
   local sel=0
   while :; do
-    menu "Server tuning" "$sel" \
-      "Disable IPv6     : $T_IPV6_OFF" \
-      "Speed cap (CAKE) : $T_BW   (shapes server->you, e.g. 90% of your plan)" \
-      "BBR + TCP/UDP    : $T_BBR  (BBR, MTU probe, no idle slow-start, 16MB UDP)" \
-      "NTP time sync    : $T_NTP  (prevents REALITY clock-drift errors)" \
-      "Swap file        : $T_SWAP (helpful on 512MB RAM VPS)" \
-      ">> Apply   [currently $([ "$T_APPLIED" = 1 ] && echo applied || echo "not applied")]" \
-      "Revert everything" \
-      "Back"
+    menu "$(T tune_title)" "$sel" \
+      "$(T t_item_ipv6 "$T_IPV6_OFF")" \
+      "$(T t_item_bw "$T_BW")" \
+      "$(T t_item_bbr "$T_BBR")" \
+      "$(T t_item_ntp "$T_NTP")" \
+      "$(T t_item_swap "$T_SWAP")" \
+      "$(T t_apply "$([ "$T_APPLIED" = 1 ] && T t_applied || T t_not_applied)")" \
+      "$(T t_revert)" \
+      "$(T back)"
     sel=$MENU
     case $MENU in
-      0) pick "Disable IPv6 on the server?" "$T_IPV6_OFF" yes no; T_IPV6_OFF=$PICK ;;
-      1) ask "Speed cap: e.g. 27mbit, 50, 1gbit, or 'off'" "$T_BW"
+      0) pick "$(T pick_ipv6)" "$T_IPV6_OFF" yes no; T_IPV6_OFF=$PICK ;;
+      1) ask "$(T ask_bw_cap)" "$T_BW"
          if [ "$ANS" = off ]; then T_BW=off
          elif [[ $ANS =~ ^[0-9]+(\.[0-9]+)?$ ]]; then T_BW="${ANS}mbit"
          elif [[ $ANS =~ ^[0-9]+(\.[0-9]+)?(kbit|mbit|gbit)$ ]]; then T_BW=$ANS
-         else warn "Invalid value '$ANS'"; pause; fi ;;
-      2) pick "BBR + TCP/UDP sysctl tuning" "$T_BBR" yes no; T_BBR=$PICK ;;
-      3) pick "Enable NTP time sync?" "$T_NTP" yes no; T_NTP=$PICK ;;
-      4) pick "Swap file size (off = none; 1G recommended for 512MB RAM)" "$T_SWAP" off 512M 1G 2G; T_SWAP=$PICK ;;
+         else warn "$(T warn_invalid_val "$ANS")"; pause; fi ;;
+      2) pick "$(T pick_bbr)" "$T_BBR" yes no; T_BBR=$PICK ;;
+      3) pick "$(T pick_ntp)" "$T_NTP" yes no; T_NTP=$PICK ;;
+      4) pick "$(T pick_swap)" "$T_SWAP" off 512M 1G 2G; T_SWAP=$PICK ;;
       5) run_step apply_tune && load_all; pause ;;
       6) run_step remove_tune; pause; load_all ;;
       7) return ;;
@@ -2163,16 +3243,16 @@ warp_menu() {
   load_all
   local sel=0
   while :; do
-    menu "WARP outbound (changes the EXIT IP of the server; does not change what the GFW sees)" "$sel" \
-      "Mode    : $W_MODE   (domains = only listed sites, all = every connection)" \
-      "Domains : $W_DOMAINS" \
-      ">> Apply   [currently $([ "$W_ENABLED" = 1 ] && echo ON || echo off)]" \
-      "Remove WARP" \
-      "Back"
+    menu "$(T warp_title)" "$sel" \
+      "$(T w_item_mode "$W_MODE")" \
+      "$(T w_item_domains "$W_DOMAINS")" \
+      "$(T w_apply "$([ "$W_ENABLED" = 1 ] && T on || T off)")" \
+      "$(T w_remove)" \
+      "$(T back)"
     sel=$MENU
     case $MENU in
-      0) pick "WARP mode" "$W_MODE" domains all; W_MODE=$PICK ;;
-      1) ask "Space separated (e.g. openai.com netflix.com geosite:openai)" "$W_DOMAINS"; W_DOMAINS=$ANS ;;
+      0) pick "$(T pick_warp_mode)" "$W_MODE" domains all; W_MODE=$PICK ;;
+      1) ask "$(T ask_warp_domains)" "$W_DOMAINS"; W_DOMAINS=$ANS ;;
       2) run_step apply_warp && load_all; pause ;;
       3) run_step remove_warp; pause; load_all ;;
       4) return ;;
@@ -2215,24 +3295,24 @@ do_restore() {
 }
 
 uninstall_menu() {
-  menu "Uninstall" 6 \
-    "Xray (+ its profiles)" "Hysteria2" "Caddy + fake site" "Server tuning" "WARP" "EVERYTHING (incl. settings & client files)" "Back"
+  menu "$(T uninstall_title)" 6 \
+    "$(T un_xray)" "$(T un_hy2)" "$(T un_caddy)" "$(T un_tune)" "$(T un_warp)" "$(T un_all)" "$(T back)"
   case $MENU in
-    0) confirm "Remove Xray?" && run_step bash -c 'systemctl disable --now xray; bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge' \
+    0) confirm "$(T confirm_un_xray)" && run_step bash -c 'systemctl disable --now xray; bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge' \
          && { load_all; D_ENABLED=0; C_ENABLED=0; save_direct; save_cdn; apply_caddy; remove_cloudflared; regen_outputs; } ;;
-    1) confirm "Remove Hysteria2?" && run_step bash -c 'systemctl disable --now hysteria-server; bash <(curl -fsSL https://get.hy2.sh/) --remove' \
+    1) confirm "$(T confirm_un_hy2)" && run_step bash -c 'systemctl disable --now hysteria-server; bash <(curl -fsSL https://get.hy2.sh/) --remove' \
          && { remove_hop; load_all; H_ENABLED=0; save_hy2; regen_outputs; } ;;
-    2) confirm "Remove Caddy and $SITE_DIR?" && run_step bash -c "systemctl disable --now caddy; apt-get purge -y caddy; rm -rf $SITE_DIR /etc/caddy" ;;
+    2) confirm "$(T confirm_un_caddy "$SITE_DIR")" && run_step bash -c "systemctl disable --now caddy; apt-get purge -y caddy; rm -rf $SITE_DIR /etc/caddy" ;;
     3) run_step remove_tune ;;
     4) run_step remove_warp ;;
-    5) if confirm "Really remove EVERYTHING?"; then
+    5) if confirm "$(T confirm_un_all)"; then
          systemctl disable --now xray hysteria-server caddy cloudflared-proxy >/dev/null 2>&1
          bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
          bash <(curl -fsSL https://get.hy2.sh/) --remove || true
          apt-get purge -y caddy || true
          remove_hop; remove_tune; remove_cloudflared
          rm -rf "$STATE" "$OUT" "$SITE_DIR" "$HY_DIR" /etc/caddy /usr/local/bin/wgcf /usr/local/bin/cloudflared
-         ok "Everything removed."
+         ok "$(T ok_un_all)"
        fi ;;
     *) return ;;
   esac
@@ -2240,10 +3320,10 @@ uninstall_menu() {
 }
 
 backup_menu() {
-  menu "Backup / restore settings" 0 "Create backup" "Restore from file" "Back"
+  menu "$(T backup_title)" 0 "$(T backup_create)" "$(T backup_restore)" "$(T back)"
   case $MENU in
     0) run_step do_backup ;;
-    1) ask "Backup file path" "$(ls -1t /root/proxy-setup-backup-*.tar.gz 2>/dev/null | head -n1)"; run_step do_restore "$ANS" ;;
+    1) ask "$(T ask_backup_path)" "$(ls -1t /root/proxy-setup-backup-*.tar.gz 2>/dev/null | head -n1)"; run_step do_restore "$ANS" ;;
     *) return ;;
   esac
   pause
@@ -2297,44 +3377,45 @@ users_menu() {
   while :; do
     load_all; ensure_users
     local cnt; cnt=$(user_count)
-    menu "Users & client configs  ($cnt user(s))" "$sel" \
-      "Show default user configs & QR" \
-      "Show configs & QR for a specific user" \
-      "List all users" \
-      "Add user / device" \
-      "Remove user / device" \
-      "Back"
+    menu "$(T users_title "$cnt")" "$sel" \
+      "$(T u_show_default)" \
+      "$(T u_show_one)" \
+      "$(T u_list)" \
+      "$(T u_add)" \
+      "$(T u_remove)" \
+      "$(T back)"
     sel=$MENU
     case $MENU in
       0) run_step show_all; pause ;;
       1) local -a unames=(); local u
          while IFS=$'\t' read -r u _ _; do [ -n "$u" ] && unames+=("$u"); done < "$USERS_FILE"
-         pick "Select user to show" "${unames[0]}" "${unames[@]}"
+         pick "$(T pick_user_show)" "${unames[0]}" "${unames[@]}"
          run_step show_user_configs "$PICK"; pause ;;
       2) echo; printf '%-16s  %-36s  %s\n' "USER" "XRAY UUID" "HYSTERIA2 PASS"
          printf '%-16s  %-36s  %s\n' "----" "---------" "--------------"
          while IFS=$'\t' read -r u uu up; do [ -n "$u" ] && printf '%-16s  %-36s  %s\n' "$u" "$uu" "$up"; done < "$USERS_FILE"
          echo; pause ;;
-      3) ask "New username (letters, digits, _ or -)" ""
+      3) ask "$(T ask_new_user)" ""
          local nu=$ANS
-         if [[ ! $nu =~ ^[A-Za-z0-9_-]{1,24}$ ]]; then warn "Invalid username '$nu'"; pause; continue; fi
-         if awk -F'\t' -v u="$nu" '$1==u{f=1} END{exit !f}' "$USERS_FILE"; then warn "User '$nu' already exists"; pause; continue; fi
+         if [[ ! $nu =~ ^[A-Za-z0-9_-]{1,24}$ ]]; then warn "$(T warn_invalid_user "$nu")"; pause; continue; fi
+         if awk -F'\t' -v u="$nu" '$1==u{f=1} END{exit !f}' "$USERS_FILE"; then warn "$(T warn_user_exists "$nu")"; pause; continue; fi
          printf '%s\t%s\t%s\n' "$nu" "$(gen_uuid)" "$(rand_pass 24)" >> "$USERS_FILE"
          chmod 600 "$USERS_FILE"
-         run_step apply_users_change && ok "Added user '$nu'. Configs saved in $OUT/users/$nu/"
+         run_step apply_users_change && ok "$(T ok_user_added "$nu" "$OUT" "$nu")"
          pause ;;
-      4) if [ "$cnt" -le 1 ]; then warn "Cannot remove the only user."; pause; continue; fi
-         local -a unames=(); local u
+      4) if [ "$cnt" -le 1 ]; then warn "$(T warn_only_user)"; pause; continue; fi
+         local -a unames=(); local u c_lbl
+         c_lbl=$(T cancel)
          while IFS=$'\t' read -r u _ _; do [ -n "$u" ] && unames+=("$u"); done < "$USERS_FILE"
-         unames+=("Cancel")
-         pick "Select user to REMOVE" "Cancel" "${unames[@]}"
-         if [ "$PICK" != "Cancel" ] && confirm "Remove user '$PICK' and revoke their access?"; then
+         unames+=("$c_lbl")
+         pick "$(T pick_user_remove)" "$c_lbl" "${unames[@]}"
+         if [ "$PICK" != "$c_lbl" ] && confirm "$(T confirm_remove_user "$PICK")"; then
            awk -F'\t' -v u="$PICK" '$1!=u' "$USERS_FILE" > "$USERS_FILE.tmp"
            chmod 600 "$USERS_FILE.tmp"; mv "$USERS_FILE.tmp" "$USERS_FILE"
            # keep D_UUID/C_UUID/H_PASS synced with new first user
            IFS=$'\t' read -r _ D_UUID H_PASS < "$USERS_FILE"; C_UUID=$D_UUID
            save_direct; save_cdn; save_hy2
-           run_step apply_users_change && ok "Removed user '$PICK'"
+           run_step apply_users_change && ok "$(T ok_user_removed "$PICK")"
          fi
          pause ;;
       5) return ;;
@@ -2345,23 +3426,27 @@ users_menu() {
 update_menu() {
   local sel=0 ff_st mc_st
   while :; do
-    if command -v fastfetch >/dev/null 2>&1; then ff_st="installed ($(fastfetch --version | awk '{print $2}'))"
-    else ff_st="not installed"; fi
-    if command -v micro >/dev/null 2>&1; then mc_st="installed ($(micro --version | awk 'NR==1{print $2}'))"
-    else mc_st="not installed"; fi
-    menu "System updates & tools (fastfetch, micro)" "$sel" \
-      "Update all OS packages & cores" \
-      "Install / update fastfetch   [$ff_st]" \
-      "Run fastfetch" \
-      "Install / update micro       [$mc_st]" \
-      "Back"
+    if command -v fastfetch >/dev/null 2>&1; then ff_st=$(T installed_ver "$(fastfetch --version | awk '{print $2}')")
+    else ff_st=$(T not_installed); fi
+    if command -v micro >/dev/null 2>&1; then mc_st=$(T installed_ver "$(micro --version | awk 'NR==1{print $2}')")
+    else mc_st=$(T not_installed); fi
+    menu "$(T update_title)" "$sel" \
+      "$(T upd_all)" \
+      "$(T upd_xray)" \
+      "$(T upd_hy2)" \
+      "$(T upd_ff "$ff_st")" \
+      "$(T upd_run_ff)" \
+      "$(T upd_micro "$mc_st")" \
+      "$(T back)"
     sel=$MENU
     case $MENU in
       0) run_step do_system_update; pause ;;
-      1) run_step install_fastfetch; pause ;;
-      2) if command -v fastfetch >/dev/null 2>&1; then fastfetch; else warn "fastfetch is not installed yet."; fi; pause ;;
-      3) run_step install_micro; pause ;;
-      4) return ;;
+      1) run_step update_xray_core; pause ;;
+      2) run_step update_hy2_core; pause ;;
+      3) run_step install_fastfetch; pause ;;
+      4) if command -v fastfetch >/dev/null 2>&1; then fastfetch; else warn "$(T warn_ff_missing)"; fi; pause ;;
+      5) run_step install_micro; pause ;;
+      6) return ;;
     esac
   done
 }
@@ -2370,16 +3455,17 @@ main_menu() {
   local sel=0
   while :; do
     load_all
-    menu "Main Menu" "$sel" \
-      "Xray (main)" \
-      "Hysteria2 (backup)" \
-      "Users & client configs / QR codes" \
-      "Server tuning (IPv6, speed cap, BBR)" \
-      "WARP outbound (Xray + Hysteria2)" \
-      "Update system, cores & tools" \
-      "Backup / restore settings" \
-      "Uninstall" \
-      "Exit"
+    menu "$(T main_title)" "$sel" \
+      "$(T main_xray)" \
+      "$(T main_hy2)" \
+      "$(T main_users)" \
+      "$(T main_tune)" \
+      "$(T main_warp)" \
+      "$(T main_update)" \
+      "$(T main_backup)" \
+      "$(T main_lang)   [$(lang_label)]" \
+      "$(T main_uninstall)" \
+      "$(T exit)"
     sel=$MENU
     case $MENU in
       0) xray_menu ;;
@@ -2389,13 +3475,15 @@ main_menu() {
       4) warp_menu ;;
       5) update_menu ;;
       6) backup_menu ;;
-      7) uninstall_menu ;;
-      8) exit 0 ;;
+      7) lang_menu ;;
+      8) uninstall_menu ;;
+      9) exit 0 ;;
     esac
   done
 }
 
 main() {
+  load_lang
   need_root; check_os
   mkdir -p "$STATE"; chmod 700 "$STATE"
   case "${1:-}" in
@@ -2406,13 +3494,13 @@ main() {
     backup)    do_backup; exit ;;
     restore)   [ -n "${2:-}" ] || die "Usage: $0 restore <backup.tar.gz>"; [ -f "$STATE/.last-update" ] || do_system_update; do_restore "$2"; exit ;;
     "") ;;
-    *) die "Unknown command '$1' (use: update | fastfetch | micro | show | backup | restore FILE)" ;;
+    *) die "$(T unknown_cmd "$1")" ;;
   esac
   if [ ! -f "$STATE/.last-update" ]; then
-    say "First run on this server: bringing every package up to date before installing anything."
-    run_step do_system_update || warn "System update had errors - continuing."
+    say "$(T first_run_update)"
+    run_step do_system_update || warn "$(T update_had_errors)"
   elif [ $(( $(date +%s) - $(cat "$STATE/.last-update" 2>/dev/null || echo 0) )) -gt 604800 ]; then
-    warn "Last system update was more than 7 days ago. Use 'Update system & cores' in the menu."
+    warn "$(T stale_update_warn)"
   fi
   ensure_base
   get_ip >/dev/null
