@@ -8,7 +8,7 @@
 
 ## 快速開始
 
-從 GitHub 下載並以 root 身分執行（將 `nulldrf/proxy-toolbox` 替換為您的儲存庫路徑）：
+從 GitHub 下載並以 root 身分執行：
 
 ```bash
 sudo -i

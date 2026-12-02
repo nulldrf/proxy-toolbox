@@ -8,7 +8,7 @@ All-in-one interactive setup script for Ubuntu 22.04/24.04/26.04 and Debian 12/1
 
 ## Quick start
 
-Download from GitHub and run as root (replace `nulldrf/proxy-toolbox` with your repository):
+Download from GitHub and run as root:
 
 ```bash
 sudo -i

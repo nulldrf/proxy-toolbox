@@ -8,7 +8,7 @@ Ubuntu 22.04 / 24.04 / 26.04 および Debian 12 / 13 向けのオールイン�
 
 ## クイックスタート
 
-GitHub からダウンロードして root 権限で実行します（`nulldrf/proxy-toolbox` はご自身のリポジトリに置き換えてください）。
+GitHub からダウンロードして root 権限で実行します。
 
 ```bash
 sudo -i

@@ -8,7 +8,7 @@
 
 ## 快速开始
 
-从 GitHub 下载并以 root 权限运行（将 `nulldrf/proxy-toolbox` 替换为你的仓库路径）：
+从 GitHub 下载并以 root 权限运行：
 
 ```bash
 sudo -i
