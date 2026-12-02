@@ -1,0 +1,4 @@
+*.tar.gz
+*.bak
+*.env
+.DS_Store
