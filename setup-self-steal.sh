@@ -293,8 +293,15 @@ EOF
   # Step 7: explicitly verify both fullchain.pem and privkey.pem exist and are valid
   [ -s "$RESOLVED_CERT" ] || die "Missing certificate file: $RESOLVED_CERT"
   [ -s "$RESOLVED_KEY" ]  || die "Missing private key file: $RESOLVED_KEY"
-  openssl x509 -in "$RESOLVED_CERT" -noout >/dev/null 2>&1 || die "Invalid certificate: $RESOLVED_CERT"
-  openssl pkey -in "$RESOLVED_KEY" -noout >/dev/null 2>&1 || die "Invalid private key: $RESOLVED_KEY"
+  local err
+  if ! err=$(openssl x509 -in "$RESOLVED_CERT" -noout 2>&1); then
+    [ -n "$err" ] && printf '  %s\n' "$err" >&2
+    die "Invalid certificate: $RESOLVED_CERT"
+  fi
+  if ! err=$(openssl pkey -in "$RESOLVED_KEY" -noout 2>&1); then
+    [ -n "$err" ] && printf '  %s\n' "$err" >&2
+    die "Invalid private key: $RESOLVED_KEY"
+  fi
   ok "Verified both cert & key: $RESOLVED_CERT + $RESOLVED_KEY"
 }
 
@@ -403,6 +410,12 @@ cmd_apply() {
 
 cmd_status() {
   load_conf
+  local xport=443 d_enabled=""
+  if [ -f "$STATE/direct.env" ]; then
+    xport=$(sed -n 's/^D_PORT=//p' "$STATE/direct.env" | tr -d "\"'" | head -n1)
+    d_enabled=$(sed -n 's/^D_ENABLED=//p' "$STATE/direct.env" | tr -d "\"'" | head -n1)
+    xport=${xport:-443}
+  fi
   echo "Config    : $CONF"
   echo "Domain    : $SS_DOMAIN"
   echo "Listen    : $SS_LISTEN (xver=$SS_XVER, port80=$SS_KEEP_PORT80)"
@@ -410,10 +423,57 @@ cmd_status() {
   echo "Cert mode : $SS_CERT_MODE"
   echo "Nginx     : $(systemctl is-active nginx 2>/dev/null || echo inactive)"
   echo "Xray      : $(systemctl is-active xray 2>/dev/null || echo inactive)"
-  say "Testing TLS 1.3 + HTTP/2 via Xray on 127.0.0.1:443 (SNI $SS_DOMAIN)"
-  local chk
-  chk=$(timeout 10 openssl s_client -connect 127.0.0.1:443 -servername "$SS_DOMAIN" -tls1_3 -alpn h2 </dev/null 2>/dev/null || true)
-  echo "$chk" | grep -E "Protocol|Cipher|ALPN protocol|subject=|issuer=" | head -n 8 || warn "Handshake check failed"
+  say "Testing TLS 1.3 + HTTP/2 via Xray on 127.0.0.1:$xport (SNI $SS_DOMAIN)"
+  local chk rc=0 summary err_lines owner_x listen_port owner_n
+  chk=$(timeout 10 openssl s_client -connect "127.0.0.1:$xport" -servername "$SS_DOMAIN" -tls1_3 -alpn h2 </dev/null 2>&1) || rc=$?
+  summary=$(printf '%s\n' "$chk" | grep -E "Protocol|Cipher|ALPN protocol|subject=|issuer=" | head -n 8 || true)
+  if [ -n "$summary" ] && printf '%s\n' "$chk" | grep -q "TLSv1.3"; then
+    printf '%s\n' "$summary"
+    printf '%s\n' "$chk" | grep -qi "ALPN protocol: h2" || warn "ALPN h2 was not negotiated (HTTP/2 is required for REALITY)"
+    return 0
+  fi
+
+  warn "Handshake check failed (exit $rc)"
+  [ "$rc" -eq 124 ] && warn "Reason: timed out after 10s connecting to 127.0.0.1:$xport"
+  err_lines=$(printf '%s\n' "$chk" | grep -iE "connect:|errno=|alert|error|refused|reset|eof|no peer|verify|protocol|wrong version|unrecognized|handshake" | head -n 8 || true)
+  if [ -n "$err_lines" ]; then
+    echo "OpenSSL output:"
+    printf '%s\n' "$err_lines" | sed 's/^/  /'
+  elif [ -n "$summary" ]; then
+    printf '%s\n' "$summary" | sed 's/^/  /'
+  fi
+
+  owner_x=$(port_owner "$xport")
+  echo "Port :$xport listener : ${owner_x:-<nothing listening>}"
+  [ "$d_enabled" = 0 ] && warn "Xray Direct profile is currently disabled in $STATE/direct.env"
+
+  if [[ $SS_LISTEN == *:* ]]; then
+    listen_port=${SS_LISTEN##*:}
+    owner_n=$(port_owner "$listen_port")
+    echo "Nginx $SS_LISTEN listener : ${owner_n:-<nothing listening>}"
+    if [ "${SS_XVER:-0}" = 0 ] && [ -n "$owner_n" ]; then
+      say "Testing Nginx directly on $SS_LISTEN (SNI $SS_DOMAIN)"
+      local nchk nrc=0
+      nchk=$(timeout 10 openssl s_client -connect "$SS_LISTEN" -servername "$SS_DOMAIN" -tls1_3 -alpn h2 </dev/null 2>&1) || nrc=$?
+      if printf '%s\n' "$nchk" | grep -q "TLSv1.3"; then
+        ok "Direct Nginx handshake succeeded -> issue is on Xray side (port, SNI, or target config)"
+      else
+        warn "Direct Nginx handshake also failed (exit $nrc):"
+        printf '%s\n' "$nchk" | grep -iE "connect:|errno=|alert|error|refused|reset|eof|wrong version|unrecognized|handshake" | head -n 5 | sed 's/^/  /'
+      fi
+    elif [ "${SS_XVER:-0}" = 1 ]; then
+      echo "Note: SS_XVER=1 (PROXY protocol) is enabled on Nginx — make sure Xray target has xver=1."
+    fi
+  fi
+
+  if [ -f /var/log/nginx/error.log ]; then
+    local nerr; nerr=$(tail -n 5 /var/log/nginx/error.log 2>/dev/null || true)
+    [ -n "$nerr" ] && { echo "Recent Nginx error.log:"; printf '%s\n' "$nerr" | sed 's/^/  /'; }
+  fi
+  if command -v journalctl >/dev/null 2>&1; then
+    local xerr; xerr=$(journalctl -u xray --no-pager -n 5 --output=cat 2>/dev/null || true)
+    [ -n "$xerr" ] && { echo "Recent Xray logs:"; printf '%s\n' "$xerr" | sed 's/^/  /'; }
+  fi
 }
 
 cmd_remove() {

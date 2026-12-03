@@ -1369,14 +1369,18 @@ BASE_PKGS="curl wget jq openssl ca-certificates qrencode iproute2 iptables unzip
 update_xray_core() {
   say "$(T updating_xray)"
   bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
-  systemctl restart xray 2>/dev/null || true
+  if systemctl list-unit-files xray.service >/dev/null 2>&1 && systemctl is-enabled --quiet xray 2>/dev/null; then
+    systemctl restart xray || warn "xray failed to restart (check: journalctl -u xray -n 20)"
+  fi
   ok "$(T xray_updated)"
 }
 
 update_hy2_core() {
   say "$(T updating_hy2)"
   bash <(curl -fsSL https://get.hy2.sh/)
-  systemctl restart hysteria-server 2>/dev/null || true
+  if systemctl list-unit-files hysteria-server.service >/dev/null 2>&1 && systemctl is-enabled --quiet hysteria-server 2>/dev/null; then
+    systemctl restart hysteria-server || warn "hysteria-server failed to restart (check: journalctl -u hysteria-server -n 20)"
+  fi
   ok "$(T hy2_updated)"
 }
 
@@ -1609,7 +1613,7 @@ d_target() {
 }
 
 check_reality_dest() {
-  local target=$1 sni=$2 chk
+  local target=$1 sni=$2 chk rc=0 err_lines
   if [[ $target == /* ]]; then
     [ -S "$target" ] || warn "Unix socket $target does not exist yet"
     return 0
@@ -1619,9 +1623,17 @@ check_reality_dest() {
     return 0
   fi
   say "Checking REALITY target $target (SNI $sni, TLS 1.3 + h2)"
-  chk=$(timeout 10 openssl s_client -connect "$target" -servername "$sni" -tls1_3 -alpn h2 </dev/null 2>/dev/null || true)
-  echo "$chk" | grep -q "TLSv1.3" || warn "$target (SNI $sni) may not support TLS 1.3 - pick another target/SNI."
-  echo "$chk" | grep -qi "ALPN protocol: h2" || warn "$target (SNI $sni) may not support h2 - pick another target/SNI."
+  chk=$(timeout 10 openssl s_client -connect "$target" -servername "$sni" -tls1_3 -alpn h2 </dev/null 2>&1) || rc=$?
+  local ok_tls=1 ok_h2=1
+  printf '%s\n' "$chk" | grep -q "TLSv1.3" || ok_tls=0
+  printf '%s\n' "$chk" | grep -qi "ALPN protocol: h2" || ok_h2=0
+  if [ "$ok_tls" = 0 ] || [ "$ok_h2" = 0 ]; then
+    [ "$rc" -eq 124 ] && warn "$target timed out after 10s."
+    [ "$ok_tls" = 0 ] && warn "$target (SNI $sni) did not negotiate TLS 1.3 - pick another target/SNI."
+    [ "$ok_h2" = 0 ] && warn "$target (SNI $sni) did not negotiate HTTP/2 (h2) - pick another target/SNI."
+    err_lines=$(printf '%s\n' "$chk" | grep -iE "connect:|errno=|alert|error|refused|reset|eof|no peer|Protocol|ALPN|wrong version|unrecognized|handshake" | head -n 6 || true)
+    [ -n "$err_lines" ] && printf '%s\n' "$err_lines" | sed 's/^/  /'
+  fi
 }
 
 # ============================================================================
@@ -2291,7 +2303,10 @@ write_profile_files() { # write_profile_files name "description"
   if [ -f "$fd/$n.xray" ]; then xray_client_full "$fd/$n.xray" > "$OUT/$n-xray-client.json"; fi
   [ -f "$fd/$n.hyclient" ] && cp "$fd/$n.hyclient" "$OUT/$n-official-client.yaml"
   echo "$link" > "$OUT/$n-link.txt"
-  qrencode -o "$OUT/$n-qr.png" -s 8 -m 2 "$link" 2>/dev/null || warn "QR PNG failed for $n (link too long?)"
+  local qr_err
+  if ! qr_err=$(qrencode -o "$OUT/$n-qr.png" -s 8 -m 2 "$link" 2>&1); then
+    warn "QR PNG failed for $n: ${qr_err:-unknown error}"
+  fi
   {
     echo "=============== $n : $desc ==============="
     echo
@@ -2385,7 +2400,12 @@ show_profile() { # show_profile name
   cat "$OUT/$n-info.txt"
   echo
   echo "=============== QR CODE ($n) - scan with your phone ==============="
-  qrencode -t ANSIUTF8 -m 2 < "$OUT/$n-link.txt" 2>/dev/null || warn "link too long for a terminal QR - use $OUT/$n-qr.png"
+  local qr_out
+  if qr_out=$(qrencode -t ANSIUTF8 -m 2 < "$OUT/$n-link.txt" 2>&1); then
+    printf '%s\n' "$qr_out"
+  else
+    warn "Terminal QR failed (${qr_out:-link too long?}) - use $OUT/$n-qr.png"
+  fi
   echo "(Enlarge/zoom-out the terminal if it does not scan, or use the PNG file.)"
   echo
 }
@@ -2511,8 +2531,16 @@ read_pem() { # read_pem target "label" kind(cert|key)
     1) ask "$(T pem_path)" ""; src=$ANS; [ -f "$src" ] || { rm -f "$tmp"; warn "$(T pem_not_found)"; return 1; }; cp "$src" "$tmp" ;;
     *) rm -f "$tmp"; return 1 ;;
   esac
-  if [ "$kind" = cert ]; then openssl x509 -in "$tmp" -noout 2>/dev/null || { rm -f "$tmp"; warn "$(T pem_bad_cert)"; return 1; }
-  else openssl pkey -in "$tmp" -noout 2>/dev/null || { rm -f "$tmp"; warn "$(T pem_bad_key)"; return 1; }; fi
+  local err
+  if [ "$kind" = cert ]; then
+    if ! err=$(openssl x509 -in "$tmp" -noout 2>&1); then
+      rm -f "$tmp"; warn "$(T pem_bad_cert)"; [ -n "$err" ] && printf '  %s\n' "$err" >&2; return 1
+    fi
+  else
+    if ! err=$(openssl pkey -in "$tmp" -noout 2>&1); then
+      rm -f "$tmp"; warn "$(T pem_bad_key)"; [ -n "$err" ] && printf '  %s\n' "$err" >&2; return 1
+    fi
+  fi
   mkdir -p "$STATE"; mv "$tmp" "$target"; chmod 600 "$target"
   ok "$(T pem_saved "$label")"
 }
@@ -2871,8 +2899,12 @@ apply_hy2() {
   if [ "$H_TLS" != acme ]; then
     if [ ! -f "$HY_DIR/server.crt" ] || [ "${REGEN:-0}" = 1 ] || ! openssl x509 -in "$HY_DIR/server.crt" -noout -subject 2>/dev/null | grep -q "$H_SNI"; then
       say "Generating self-signed certificate for $H_SNI (pinned in client configs)"
-      openssl req -x509 -nodes -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -days 3650 \
-        -keyout "$HY_DIR/server.key" -out "$HY_DIR/server.crt" -subj "/CN=$H_SNI" -addext "subjectAltName=DNS:$H_SNI" 2>/dev/null
+      local cert_err
+      if ! cert_err=$(openssl req -x509 -nodes -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -days 3650 \
+        -keyout "$HY_DIR/server.key" -out "$HY_DIR/server.crt" -subj "/CN=$H_SNI" -addext "subjectAltName=DNS:$H_SNI" 2>&1); then
+        [ -n "$cert_err" ] && printf '  %s\n' "$cert_err" >&2
+        die "Failed to generate self-signed certificate for $H_SNI"
+      fi
     fi
     id hysteria >/dev/null 2>&1 && chown hysteria:hysteria "$HY_DIR/server.key" "$HY_DIR/server.crt"
     chmod 600 "$HY_DIR/server.key"
@@ -3040,7 +3072,13 @@ EOF
 
   if [ "$T_NTP" = yes ] && command -v timedatectl >/dev/null 2>&1; then
     say "Enabling NTP time sync (prevents REALITY maxTimeDiff clock drift)"
-    timedatectl set-ntp true 2>/dev/null || { apt-get install -y systemd-timesyncd >/dev/null 2>&1 && timedatectl set-ntp true 2>/dev/null || true; }
+    local ntp_err
+    if ! ntp_err=$(timedatectl set-ntp true 2>&1); then
+      apt-get install -y systemd-timesyncd >/dev/null 2>&1 || true
+      if ! ntp_err=$(timedatectl set-ntp true 2>&1); then
+        warn "Could not enable NTP: ${ntp_err:-unknown error}"
+      fi
+    fi
   fi
 
   apply_swap
