@@ -241,6 +241,52 @@ declare -A I18N_EN=(
   [hy2_bw_hint]="Leave empty for BBR (recommended). Set e.g. '30 mbps' / '100 mbps' for Brutal."
   [ask_up_bw]="Client upload speed"
   [ask_down_bw]="Client download speed"
+  [h_masq_string]="string (%s)"
+  [h_obfs_gecko]="(gecko: fragmented random)"
+  [h_adv_menu]="Server tuning (optional)  [%s]"
+  [h_adv_default]="default"
+  [h_adv_custom]="%d custom"
+  [h_adv_title]="Hysteria2 server tuning (all optional, off by default)"
+  [h_adv_bw]="Server bandwidth : %s / %s"
+  [h_adv_ign_bw]="Ignore client BW : %s"
+  [h_adv_cc]="Congestion ctrl  : %s"
+  [h_adv_sniguard]="TLS sniGuard     : %s"
+  [h_adv_ech]="ECH key path     : %s"
+  [h_adv_acme]="ACME options     : %s"
+  [h_adv_speedtest]="Speed test API   : %s"
+  [h_adv_udp]="UDP forwarding   : %s"
+  [h_adv_direct]="Direct outbound  : %s"
+  [h_adv_resolver]="Custom resolver  : %s"
+  [h_adv_stats]="TrafficStats API : %s"
+  [h_adv_masq_http]="HTTP/S masq ports: %s"
+  [h_adv_quic]="QUIC tuning      : %s"
+  [h_adv_reset]="Reset all tuning to defaults"
+  [ask_srv_bw_hint]="Server-side per-client Brutal cap (leave empty for no limit, e.g. '100 mbps' or '1 gbps')."
+  [ask_srv_up]="Server upload cap (client download)"
+  [ask_srv_down]="Server download cap (client upload)"
+  [pick_ign_bw]="Ignore client bandwidth hints (forces BBR/Reno for all clients)"
+  [pick_cc]="Congestion controller (used when Brutal is not active)"
+  [pick_bbr_profile]="BBR profile"
+  [pick_sniguard]="TLS sniGuard (selfsigned/tls mode only)"
+  [ask_ech_key]="Path to ECH private key PEM file (leave empty to disable)"
+  [pick_acme_ca]="ACME Certificate Authority (acme mode only)"
+  [pick_acme_type]="ACME challenge type (acme mode only)"
+  [ask_acme_port]="ACME altPort (leave empty for default 80/443)"
+  [pick_speedtest]="Enable built-in Hysteria2 speed test server?"
+  [pick_disable_udp]="Disable UDP forwarding (TCP only)?"
+  [ask_udp_timeout]="UDP idle timeout (leave empty for default 60s, e.g. 60s, 120s)"
+  [pick_direct_mode]="Direct outbound IP mode (4 = IPv4 only, 46 = IPv4 first, auto = dual)"
+  [pick_fast_open]="Enable TCP Fast Open on direct outbound?"
+  [pick_resolver_type]="Custom DNS resolver type (off = system default)"
+  [ask_resolver_addr]="Resolver address:port (e.g. 1.1.1.1:853 or 8.8.8.8:53)"
+  [ask_resolver_sni]="Resolver TLS SNI (e.g. cloudflare-dns.com)"
+  [ask_stats_listen]="TrafficStats HTTP listen address (e.g. 127.0.0.1:9999; empty = off)"
+  [ask_stats_secret]="TrafficStats API secret (recommended)"
+  [pick_masq_http]="Enable TCP HTTP/HTTPS masquerade? (WARNING: :443 conflicts with Xray)"
+  [ask_masq_str]="Static string content returned by masquerade"
+  [ask_quic_idle]="QUIC maxIdleTimeout (leave empty for default 30s)"
+  [ask_quic_streams]="QUIC maxIncomingStreams (leave empty for default 1024)"
+  [ok_hy2_adv_reset]="Hysteria2 server tuning reset to defaults (Apply to take effect)."
 
   # Tune menu
   [tune_title]="Server tuning"
@@ -484,6 +530,52 @@ declare -A I18N_JA=(
   [hy2_bw_hint]="空欄で BBR 自動制御（推奨）。Brutal を使う場合は '30 mbps' / '100 mbps' のように実回線速度を指定。"
   [ask_up_bw]="クライアント側の上り速度"
   [ask_down_bw]="クライアント側の下り速度"
+  [h_masq_string]="文字列応答 (%s)"
+  [h_obfs_gecko]="(gecko: ハンドシェイク分割・ランダム偽装)"
+  [h_adv_menu]="サーバー詳細チューニング（任意） [%s]"
+  [h_adv_default]="デフォルト"
+  [h_adv_custom]="%d 項目変更"
+  [h_adv_title]="Hysteria2 サーバー詳細チューニング（すべて任意・初期値無効）"
+  [h_adv_bw]="サーバー帯域上限 : %s / %s"
+  [h_adv_ign_bw]="クライアント帯域無視: %s"
+  [h_adv_cc]="輻輳制御         : %s"
+  [h_adv_sniguard]="TLS sniGuard     : %s"
+  [h_adv_ech]="ECH 秘密鍵パス   : %s"
+  [h_adv_acme]="ACME 詳細設定    : %s"
+  [h_adv_speedtest]="速度測定 API     : %s"
+  [h_adv_udp]="UDP 転送設定     : %s"
+  [h_adv_direct]="Direct 出入口    : %s"
+  [h_adv_resolver]="独自 DNS リゾルバ: %s"
+  [h_adv_stats]="TrafficStats API : %s"
+  [h_adv_masq_http]="HTTP/S 偽装ポート: %s"
+  [h_adv_quic]="QUIC パラメータ  : %s"
+  [h_adv_reset]="詳細設定をすべてデフォルトに戻す"
+  [ask_srv_bw_hint]="サーバー側の1クライアントあたり Brutal 上限（空欄で無制限、例: '100 mbps' / '1 gbps'）"
+  [ask_srv_up]="サーバー上り上限（クライアント側下り）"
+  [ask_srv_down]="サーバー下り上限（クライアント側上り）"
+  [pick_ign_bw]="クライアント指定の帯域を無視（全クライアントに BBR/Reno を強制）"
+  [pick_cc]="輻輳制御アルゴリズム（Brutal 未使用時に適用）"
+  [pick_bbr_profile]="BBR プロファイル"
+  [pick_sniguard]="TLS sniGuard（自己署名 / tls モード時のみ）"
+  [ask_ech_key]="ECH 秘密鍵 PEM ファイルのパス（空欄で無効）"
+  [pick_acme_ca]="ACME 認証局（acme モード時のみ）"
+  [pick_acme_type]="ACME 検証方式（acme モード時のみ）"
+  [ask_acme_port]="ACME altPort（空欄で既定の 80/443）"
+  [pick_speedtest]="Hysteria2 内蔵の速度測定サーバーを有効化しますか？"
+  [pick_disable_udp]="UDP 転送を無効化しますか（TCP のみ許可）？"
+  [ask_udp_timeout]="UDP アイドルタイムアウト（空欄で既定 60s、例: 60s、120s）"
+  [pick_direct_mode]="Direct 出入口の IP 優先モード（4=IPv4のみ、46=IPv4優先、auto=自動）"
+  [pick_fast_open]="Direct 出入口で TCP Fast Open を有効化しますか？"
+  [pick_resolver_type]="カスタム DNS リゾルバ種別（off = システム既定）"
+  [ask_resolver_addr]="リゾルバのアドレス:ポート（例: 1.1.1.1:853、8.8.8.8:53）"
+  [ask_resolver_sni]="リゾルバの TLS SNI（例: cloudflare-dns.com）"
+  [ask_stats_listen]="TrafficStats HTTP 待受アドレス（例: 127.0.0.1:9999、空欄で無効）"
+  [ask_stats_secret]="TrafficStats API シークレット（設定推奨）"
+  [pick_masq_http]="TCP HTTP/HTTPS 偽装を有効化しますか？（注意: 443番は Xray と競合します）"
+  [ask_masq_str]="偽装時に返す固定文字列"
+  [ask_quic_idle]="QUIC maxIdleTimeout（空欄で既定 30s）"
+  [ask_quic_streams]="QUIC maxIncomingStreams（空欄で既定 1024）"
+  [ok_hy2_adv_reset]="Hysteria2 の詳細チューニングをデフォルトに戻しました（適用で反映）。"
 
   # Tune menu
   [tune_title]="サーバーチューニング"
@@ -727,6 +819,52 @@ declare -A I18N_ZHTW=(
   [hy2_bw_hint]="留空使用 BBR（建議）。若要啟用 Brutal，請輸入實際頻寬，例如 '30 mbps' / '100 mbps'。"
   [ask_up_bw]="用戶端上傳速度"
   [ask_down_bw]="用戶端下載速度"
+  [h_masq_string]="固定字串 (%s)"
+  [h_obfs_gecko]="(gecko: 交握分片隨機流量)"
+  [h_adv_menu]="伺服器進階調校（選填）  [%s]"
+  [h_adv_default]="預設"
+  [h_adv_custom]="已調整 %d 項"
+  [h_adv_title]="Hysteria2 伺服器進階調校（皆為選填，預設關閉）"
+  [h_adv_bw]="伺服器頻寬上限   : %s / %s"
+  [h_adv_ign_bw]="忽略用戶端頻寬   : %s"
+  [h_adv_cc]="壅塞控制         : %s"
+  [h_adv_sniguard]="TLS sniGuard     : %s"
+  [h_adv_ech]="ECH 私鑰路徑     : %s"
+  [h_adv_acme]="ACME 進階選項    : %s"
+  [h_adv_speedtest]="內建測速 API     : %s"
+  [h_adv_udp]="UDP 轉發設定     : %s"
+  [h_adv_direct]="Direct 出站設定  : %s"
+  [h_adv_resolver]="自訂 DNS 解析器  : %s"
+  [h_adv_stats]="TrafficStats API : %s"
+  [h_adv_masq_http]="HTTP/S 偽裝埠    : %s"
+  [h_adv_quic]="QUIC 參數調校    : %s"
+  [h_adv_reset]="全部重設為預設值"
+  [ask_srv_bw_hint]="伺服器端單一用戶端 Brutal 上限（留空不限速，例：'100 mbps' 或 '1 gbps'）"
+  [ask_srv_up]="伺服器上傳上限（對應用戶端下載）"
+  [ask_srv_down]="伺服器下載上限（對應用戶端上傳）"
+  [pick_ign_bw]="忽略用戶端頻寬設定（強制所有用戶端改用 BBR/Reno）"
+  [pick_cc]="壅塞控制演算法（未使用 Brutal 時生效）"
+  [pick_bbr_profile]="BBR 設定檔"
+  [pick_sniguard]="TLS sniGuard（僅 selfsigned / tls 模式有效）"
+  [ask_ech_key]="ECH 私鑰 PEM 檔案路徑（留空關閉）"
+  [pick_acme_ca]="ACME 憑證機構（僅 acme 模式有效）"
+  [pick_acme_type]="ACME 驗證方式（僅 acme 模式有效）"
+  [ask_acme_port]="ACME altPort（留空使用預設 80/443）"
+  [pick_speedtest]="是否啟用 Hysteria2 內建測速服務？"
+  [pick_disable_udp]="是否停用 UDP 轉發（僅允許 TCP）？"
+  [ask_udp_timeout]="UDP 閒置逾時（留空預設 60s，例：60s、120s）"
+  [pick_direct_mode]="Direct 出站 IP 模式（4=僅 IPv4，46=IPv4 優先，auto=雙棧）"
+  [pick_fast_open]="Direct 出站是否啟用 TCP Fast Open？"
+  [pick_resolver_type]="自訂 DNS 解析器類型（off = 使用系統預設）"
+  [ask_resolver_addr]="解析器位址:連接埠（例：1.1.1.1:853 或 8.8.8.8:53）"
+  [ask_resolver_sni]="解析器 TLS SNI（例：cloudflare-dns.com）"
+  [ask_stats_listen]="TrafficStats HTTP 監聽位址（例：127.0.0.1:9999，留空關閉）"
+  [ask_stats_secret]="TrafficStats API 金鑰（建議設定）"
+  [pick_masq_http]="啟用 TCP HTTP/HTTPS 偽裝？（警告：:443 會與 Xray 衝突）"
+  [ask_masq_str]="偽裝模式回傳的固定字串內容"
+  [ask_quic_idle]="QUIC maxIdleTimeout（留空預設 30s）"
+  [ask_quic_streams]="QUIC maxIncomingStreams（留空預設 1024）"
+  [ok_hy2_adv_reset]="已將 Hysteria2 伺服器調校重設為預設值（請套用生效）。"
 
   # Tune menu
   [tune_title]="伺服器調校"
@@ -970,6 +1108,52 @@ declare -A I18N_ZHCN=(
   [hy2_bw_hint]="留空使用 BBR（推荐）。如需启用 Brutal，请填写实际带宽，例如 '30 mbps' / '100 mbps'。"
   [ask_up_bw]="客户端上传速度"
   [ask_down_bw]="客户端下载速度"
+  [h_masq_string]="固定字符串 (%s)"
+  [h_obfs_gecko]="(gecko: 握手分片随机流量)"
+  [h_adv_menu]="服务器进阶调优（选填）  [%s]"
+  [h_adv_default]="默认"
+  [h_adv_custom]="已调整 %d 项"
+  [h_adv_title]="Hysteria2 服务器进阶调优（均为选填，默认关闭）"
+  [h_adv_bw]="服务器带宽上限   : %s / %s"
+  [h_adv_ign_bw]="忽略客户端带宽   : %s"
+  [h_adv_cc]="拥塞控制         : %s"
+  [h_adv_sniguard]="TLS sniGuard     : %s"
+  [h_adv_ech]="ECH 私钥路径     : %s"
+  [h_adv_acme]="ACME 进阶选项    : %s"
+  [h_adv_speedtest]="内置测速 API     : %s"
+  [h_adv_udp]="UDP 转发设置     : %s"
+  [h_adv_direct]="Direct 出站设置  : %s"
+  [h_adv_resolver]="自定义 DNS 解析器: %s"
+  [h_adv_stats]="TrafficStats API : %s"
+  [h_adv_masq_http]="HTTP/S 伪装端口  : %s"
+  [h_adv_quic]="QUIC 参数调优    : %s"
+  [h_adv_reset]="全部重置为默认值"
+  [ask_srv_bw_hint]="服务器端单客户端 Brutal 上限（留空不限速，例：'100 mbps' 或 '1 gbps'）"
+  [ask_srv_up]="服务器上传上限（对应客户端下载）"
+  [ask_srv_down]="服务器下载上限（对应客户端上传）"
+  [pick_ign_bw]="忽略客户端带宽设置（强制所有客户端改用 BBR/Reno）"
+  [pick_cc]="拥塞控制算法（未使用 Brutal 时生效）"
+  [pick_bbr_profile]="BBR 策略"
+  [pick_sniguard]="TLS sniGuard（仅 selfsigned / tls 模式有效）"
+  [ask_ech_key]="ECH 私钥 PEM 文件路径（留空关闭）"
+  [pick_acme_ca]="ACME 证书机构（仅 acme 模式有效）"
+  [pick_acme_type]="ACME 验证方式（仅 acme 模式有效）"
+  [ask_acme_port]="ACME altPort（留空使用默认 80/443）"
+  [pick_speedtest]="是否启用 Hysteria2 内置测速服务？"
+  [pick_disable_udp]="是否禁用 UDP 转发（仅允许 TCP）？"
+  [ask_udp_timeout]="UDP 空闲超时（留空默认 60s，例：60s、120s）"
+  [pick_direct_mode]="Direct 出站 IP 模式（4=仅 IPv4，46=IPv4 优先，auto=双栈）"
+  [pick_fast_open]="Direct 出站是否启用 TCP Fast Open？"
+  [pick_resolver_type]="自定义 DNS 解析器类型（off = 使用系统默认）"
+  [ask_resolver_addr]="解析器地址:端口（例：1.1.1.1:853 或 8.8.8.8:53）"
+  [ask_resolver_sni]="解析器 TLS SNI（例：cloudflare-dns.com）"
+  [ask_stats_listen]="TrafficStats HTTP 监听地址（例：127.0.0.1:9999，留空关闭）"
+  [ask_stats_secret]="TrafficStats API 密钥（建议设置）"
+  [pick_masq_http]="启用 TCP HTTP/HTTPS 伪装？（警告：:443 会与 Xray 冲突）"
+  [ask_masq_str]="伪装模式返回的固定字符串内容"
+  [ask_quic_idle]="QUIC maxIdleTimeout（留空默认 30s）"
+  [ask_quic_streams]="QUIC maxIncomingStreams（留空默认 1024）"
+  [ok_hy2_adv_reset]="已将 Hysteria2 服务器调优重置为默认值（请应用生效）。"
 
   # Tune menu
   [tune_title]="服务器调优"
@@ -1267,7 +1451,7 @@ load_env() { [ -f "$1" ] && . "$1"; return 0; }
 
 D_VARS="D_ENABLED D_SECURITY D_SNI D_TARGET D_XVER D_DOMAIN D_NETWORK D_ENC D_FP D_PORT D_XMODE D_XMUX D_MAXDIFF D_PATH D_UUID D_PRIV D_PUB D_SID D_DEC D_ENCSTR D_ENC_KIND D_LOCALPORT"
 C_VARS="C_ENABLED C_MODE C_DOMAIN C_PORT C_TOKEN C_TUNNEL_PORT C_ECH C_ECHCFG C_ADDR C_ENC C_FP C_XMODE C_XMUX C_PATH C_UUID C_DEC C_ENCSTR C_ENC_KIND C_LOCALPORT"
-H_VARS="H_ENABLED H_PORT H_HOP H_HOP_RANGE H_OBFS H_OBFS_PASS H_PASS H_TLS H_DOMAIN H_EMAIL H_SNI H_MASQ_TYPE H_MASQ H_SNIFF H_UP H_DOWN H_PIN H_PUBPIN"
+H_VARS="H_ENABLED H_PORT H_HOP H_HOP_RANGE H_OBFS H_OBFS_PASS H_PASS H_TLS H_DOMAIN H_EMAIL H_SNI H_MASQ_TYPE H_MASQ H_MASQ_STR H_MASQ_HTTP H_SNIFF H_UP H_DOWN H_PIN H_PUBPIN H_SRV_UP H_SRV_DOWN H_IGN_BW H_CC H_BBR_PROFILE H_SNI_GUARD H_ECH_KEY H_ACME_CA H_ACME_TYPE H_ACME_PORT H_SPEEDTEST H_DISABLE_UDP H_UDP_TIMEOUT H_DIRECT_MODE H_FAST_OPEN H_RESOLVER_TYPE H_RESOLVER_ADDR H_RESOLVER_SNI H_STATS_LISTEN H_STATS_SECRET H_QUIC_IDLE H_QUIC_STREAMS"
 W_VARS="W_ENABLED W_MODE W_DOMAINS"
 T_VARS="T_APPLIED T_IPV6_OFF T_BW T_BBR T_NTP T_SWAP"
 USERS_FILE=$STATE/users.tsv
@@ -1280,7 +1464,11 @@ defaults() {
   C_ENABLED=0 C_MODE=origin C_DOMAIN="" C_PORT=8443 C_TOKEN="" C_TUNNEL_PORT=8088 C_ECH=on C_ECHCFG=$ECH_DEFAULT C_ADDR=cloudflare-ech.com C_ENC=x25519
   C_FP=chrome C_XMODE=auto C_XMUX=on C_PATH="" C_UUID="" C_DEC="" C_ENCSTR="" C_ENC_KIND="" C_LOCALPORT=10444
   H_ENABLED=0 H_PORT=443 H_HOP=off H_HOP_RANGE=20000-50000 H_OBFS=off H_OBFS_PASS="" H_PASS="" H_TLS=selfsigned H_DOMAIN="" H_EMAIL="" H_SNI=www.bing.com
-  H_MASQ_TYPE=proxy H_MASQ=https://www.bing.com H_SNIFF=on H_UP="" H_DOWN="" H_PIN="" H_PUBPIN=""
+  H_MASQ_TYPE=proxy H_MASQ=https://www.bing.com H_MASQ_STR="Hello World" H_MASQ_HTTP=off H_SNIFF=on H_UP="" H_DOWN="" H_PIN="" H_PUBPIN=""
+  H_SRV_UP="" H_SRV_DOWN="" H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
+  H_ACME_CA=default H_ACME_TYPE=default H_ACME_PORT="" H_SPEEDTEST=off H_DISABLE_UDP=off H_UDP_TIMEOUT=""
+  H_DIRECT_MODE=default H_FAST_OPEN=off H_RESOLVER_TYPE=off H_RESOLVER_ADDR="" H_RESOLVER_SNI=""
+  H_STATS_LISTEN="" H_STATS_SECRET="" H_QUIC_IDLE="" H_QUIC_STREAMS=""
   W_ENABLED=0 W_MODE=domains W_DOMAINS="openai.com chatgpt.com"
   T_APPLIED=0 T_IPV6_OFF=yes T_BW=27mbit T_BBR=yes T_NTP=yes T_SWAP=off
 }
@@ -2248,7 +2436,9 @@ frag_hy2() {
   else
     link="hysteria2://$auth_uri@$host:$H_PORT/?sni=$sni&insecure=1&pinSHA256=$(uri "$H_PIN")&alpn=h3"
   fi
-  [ "$H_OBFS" = salamander ] && link+="&obfs=salamander&obfs-password=$(uri "$H_OBFS_PASS")"
+  if [ "$H_OBFS" = salamander ] || [ "$H_OBFS" = gecko ]; then
+    link+="&obfs=$H_OBFS&obfs-password=$(uri "$H_OBFS_PASS")"
+  fi
   [ "$H_HOP" = on ] && link+="&mport=$H_HOP_RANGE"
   echo "$link#$name$lbl" > "$fd/$name.link"
   {
@@ -2263,8 +2453,8 @@ frag_hy2() {
     echo "    alpn: [h3]"
     [ -n "$H_UP" ] && echo "    up: \"$H_UP\""
     [ -n "$H_DOWN" ] && echo "    down: \"$H_DOWN\""
-    if [ "$H_OBFS" = salamander ]; then
-      echo "    obfs: salamander"
+    if [ "$H_OBFS" = salamander ] || [ "$H_OBFS" = gecko ]; then
+      echo "    obfs: $H_OBFS"
       echo "    obfs-password: \"$H_OBFS_PASS\""
     fi
   } > "$fd/$name.clash"
@@ -2274,7 +2464,7 @@ frag_hy2() {
     { type: "hysteria2", tag: "hy2", server: $s, server_port: $p, password: $pw,
       tls: ({ enabled: true, server_name: $sni, alpn: ["h3"] } + (if $tls != "acme" then { certificate_public_key_sha256: [$pin] } else {} end)) }
     + (if $hop == "on" then { server_ports: [$range], hop_interval: "30s" } else {} end)
-    + (if $obfs == "salamander" then { obfs: { type: "salamander", password: $op } } else {} end)
+    + (if $obfs == "salamander" or $obfs == "gecko" then { obfs: { type: $obfs, password: $op } } else {} end)
     + (if $up != "" then { up_mbps: ($up|gsub("[^0-9]";"")|tonumber) } else {} end)
     + (if $down != "" then { down_mbps: ($down|gsub("[^0-9]";"")|tonumber) } else {} end)' > "$fd/$name.singbox"
   # official Hysteria client config
@@ -2287,8 +2477,8 @@ frag_hy2() {
       echo "  insecure: true"
       echo "  pinSHA256: \"$H_PIN\""
     fi
-    if [ "$H_OBFS" = salamander ]; then
-      echo "obfs:"; echo "  type: salamander"; echo "  salamander:"; echo "    password: \"$H_OBFS_PASS\""
+    if [ "$H_OBFS" = salamander ] || [ "$H_OBFS" = gecko ]; then
+      echo "obfs:"; echo "  type: $H_OBFS"; echo "  $H_OBFS:"; echo "    password: \"$H_OBFS_PASS\""
     fi
     [ "$H_HOP" = on ] && printf 'transport:\n  udp:\n    hopInterval: 30s\n'
     printf 'socks5:\n  listen: 127.0.0.1:1080\nhttp:\n  listen: 127.0.0.1:8080\n'
@@ -2806,10 +2996,23 @@ build_hy2_config() { # build_hy2_config out_file
       echo "  domains:"
       echo "    - $H_DOMAIN"
       [ -n "$H_EMAIL" ] && echo "  email: $H_EMAIL"
+      [ "${H_ACME_CA:-default}" != default ] && echo "  ca: $H_ACME_CA"
+      if [ "${H_ACME_TYPE:-default}" != default ]; then
+        echo "  type: $H_ACME_TYPE"
+        if [ -n "${H_ACME_PORT:-}" ]; then
+          echo "  $H_ACME_TYPE:"
+          echo "    altPort: $H_ACME_PORT"
+        fi
+      fi
     else
       echo "tls:"
       echo "  cert: $HY_DIR/server.crt"
       echo "  key: $HY_DIR/server.key"
+      [ "${H_SNI_GUARD:-default}" != default ] && echo "  sniGuard: $H_SNI_GUARD"
+    fi
+    if [ -n "${H_ECH_KEY:-}" ]; then
+      echo "ech:"
+      echo "  keyPath: $H_ECH_KEY"
     fi
     echo "auth:"
     if [ "$cnt" -gt 1 ]; then
@@ -2822,19 +3025,62 @@ build_hy2_config() { # build_hy2_config out_file
       echo "  type: password"
       echo "  password: \"$H_PASS\""
     fi
-    if [ "$H_OBFS" = salamander ]; then
-      echo "obfs:"; echo "  type: salamander"; echo "  salamander:"; echo "    password: \"$H_OBFS_PASS\""
+    if [ "$H_OBFS" = salamander ] || [ "$H_OBFS" = gecko ]; then
+      echo "obfs:"; echo "  type: $H_OBFS"; echo "  $H_OBFS:"; echo "    password: \"$H_OBFS_PASS\""
+    fi
+    if [ -n "${H_QUIC_IDLE:-}" ] || [ -n "${H_QUIC_STREAMS:-}" ]; then
+      echo "quic:"
+      [ -n "${H_QUIC_IDLE:-}" ] && echo "  maxIdleTimeout: $H_QUIC_IDLE"
+      [ -n "${H_QUIC_STREAMS:-}" ] && echo "  maxIncomingStreams: $H_QUIC_STREAMS"
+    fi
+    if [ -n "${H_SRV_UP:-}" ] || [ -n "${H_SRV_DOWN:-}" ]; then
+      echo "bandwidth:"
+      [ -n "${H_SRV_UP:-}" ] && echo "  up: $H_SRV_UP"
+      [ -n "${H_SRV_DOWN:-}" ] && echo "  down: $H_SRV_DOWN"
+    fi
+    [ "${H_IGN_BW:-off}" = on ] && echo "ignoreClientBandwidth: true"
+    if [ "${H_CC:-default}" != default ]; then
+      echo "congestion:"
+      echo "  type: $H_CC"
+      [ "$H_CC" = bbr ] && [ "${H_BBR_PROFILE:-standard}" != standard ] && echo "  bbrProfile: $H_BBR_PROFILE"
+    fi
+    [ "${H_SPEEDTEST:-off}" = on ] && echo "speedTest: true"
+    [ "${H_DISABLE_UDP:-off}" = on ] && echo "disableUDP: true"
+    [ -n "${H_UDP_TIMEOUT:-}" ] && echo "udpIdleTimeout: $H_UDP_TIMEOUT"
+    if [ "${H_RESOLVER_TYPE:-off}" != off ] && [ -n "${H_RESOLVER_ADDR:-}" ]; then
+      echo "resolver:"
+      echo "  type: $H_RESOLVER_TYPE"
+      echo "  $H_RESOLVER_TYPE:"
+      echo "    addr: $H_RESOLVER_ADDR"
+      if { [ "$H_RESOLVER_TYPE" = tls ] || [ "$H_RESOLVER_TYPE" = https ]; } && [ -n "${H_RESOLVER_SNI:-}" ]; then
+        echo "    sni: $H_RESOLVER_SNI"
+      fi
+    fi
+    if [ -n "${H_STATS_LISTEN:-}" ]; then
+      echo "trafficStats:"
+      echo "  listen: $H_STATS_LISTEN"
+      [ -n "${H_STATS_SECRET:-}" ] && echo "  secret: \"$H_STATS_SECRET\""
     fi
     echo "masquerade:"
     if [ "$H_MASQ_TYPE" = file ]; then
       echo "  type: file"
       echo "  file:"
       echo "    dir: $SITE_DIR"
+    elif [ "$H_MASQ_TYPE" = string ]; then
+      echo "  type: string"
+      echo "  string:"
+      echo "    content: \"${H_MASQ_STR:-Hello World}\""
+      echo "    statusCode: 200"
     else
       echo "  type: proxy"
       echo "  proxy:"
       echo "    url: $H_MASQ"
       echo "    rewriteHost: true"
+    fi
+    if [ "${H_MASQ_HTTP:-off}" = on ]; then
+      echo "  listenHTTP: :80"
+      echo "  listenHTTPS: :443"
+      echo "  forceHTTPS: true"
     fi
     if [ "$H_SNIFF" = on ]; then
       echo "sniff:"
@@ -2847,6 +3093,11 @@ build_hy2_config() { # build_hy2_config out_file
     echo "outbounds:"
     echo "  - name: direct"
     echo "    type: direct"
+    if [ "${H_DIRECT_MODE:-default}" != default ] || [ "${H_FAST_OPEN:-off}" = on ]; then
+      echo "    direct:"
+      [ "${H_DIRECT_MODE:-default}" != default ] && echo "      mode: $H_DIRECT_MODE"
+      [ "${H_FAST_OPEN:-off}" = on ] && echo "      fastOpen: true"
+    fi
     if [ "$W_ENABLED" = 1 ] && [ -f "$WARPDIR/xray-warp.json" ]; then
       echo "  - name: warp"
       echo "    type: socks5"
@@ -2952,19 +3203,125 @@ remove_hy2() {
   ok "Hysteria2 stopped (settings kept)"
 }
 
+hy2_adv_count() {
+  local c=0
+  { [ -n "${H_SRV_UP:-}" ] || [ -n "${H_SRV_DOWN:-}" ]; } && c=$((c+1))
+  [ "${H_IGN_BW:-off}" = on ] && c=$((c+1))
+  [ "${H_CC:-default}" != default ] && c=$((c+1))
+  [ "${H_SNI_GUARD:-default}" != default ] && c=$((c+1))
+  [ -n "${H_ECH_KEY:-}" ] && c=$((c+1))
+  { [ "${H_ACME_CA:-default}" != default ] || [ "${H_ACME_TYPE:-default}" != default ] || [ -n "${H_ACME_PORT:-}" ]; } && c=$((c+1))
+  [ "${H_SPEEDTEST:-off}" = on ] && c=$((c+1))
+  { [ "${H_DISABLE_UDP:-off}" = on ] || [ -n "${H_UDP_TIMEOUT:-}" ]; } && c=$((c+1))
+  { [ "${H_DIRECT_MODE:-default}" != default ] || [ "${H_FAST_OPEN:-off}" = on ]; } && c=$((c+1))
+  [ "${H_RESOLVER_TYPE:-off}" != off ] && c=$((c+1))
+  [ -n "${H_STATS_LISTEN:-}" ] && c=$((c+1))
+  [ "${H_MASQ_HTTP:-off}" = on ] && c=$((c+1))
+  { [ -n "${H_QUIC_IDLE:-}" ] || [ -n "${H_QUIC_STREAMS:-}" ]; } && c=$((c+1))
+  echo "$c"
+}
+
+hy2_adv_menu() {
+  local sel=0
+  while :; do
+    local cc_lbl acme_lbl udp_lbl dir_lbl res_lbl stats_lbl quic_lbl
+    if [ "${H_CC:-default}" = bbr ]; then cc_lbl="bbr (${H_BBR_PROFILE:-standard})"
+    else cc_lbl="${H_CC:-default}"; fi
+    acme_lbl="ca=${H_ACME_CA:-default} type=${H_ACME_TYPE:-default}${H_ACME_PORT:+ port=$H_ACME_PORT}"
+    if [ "${H_DISABLE_UDP:-off}" = on ]; then udp_lbl="disabled"
+    else udp_lbl="enabled (timeout=${H_UDP_TIMEOUT:-60s})"; fi
+    dir_lbl="mode=${H_DIRECT_MODE:-default} fastOpen=${H_FAST_OPEN:-off}"
+    if [ "${H_RESOLVER_TYPE:-off}" = off ]; then res_lbl=$(T off)
+    else res_lbl="$H_RESOLVER_TYPE (${H_RESOLVER_ADDR:-$(T not_set)})"; fi
+    if [ -n "${H_STATS_LISTEN:-}" ]; then stats_lbl="$H_STATS_LISTEN"
+    else stats_lbl=$(T off); fi
+    if [ -n "${H_QUIC_IDLE:-}" ] || [ -n "${H_QUIC_STREAMS:-}" ]; then
+      quic_lbl="idle=${H_QUIC_IDLE:-30s} streams=${H_QUIC_STREAMS:-1024}"
+    else quic_lbl=$(T h_adv_default); fi
+    menu "$(T h_adv_title)" "$sel" \
+      "$(T h_adv_bw "${H_SRV_UP:-$(T off)}" "${H_SRV_DOWN:-$(T off)}")" \
+      "$(T h_adv_ign_bw "${H_IGN_BW:-off}")" \
+      "$(T h_adv_cc "$cc_lbl")" \
+      "$(T h_adv_sniguard "${H_SNI_GUARD:-default}")" \
+      "$(T h_adv_ech "${H_ECH_KEY:-$(T off)}")" \
+      "$(T h_adv_acme "$acme_lbl")" \
+      "$(T h_adv_speedtest "${H_SPEEDTEST:-off}")" \
+      "$(T h_adv_udp "$udp_lbl")" \
+      "$(T h_adv_direct "$dir_lbl")" \
+      "$(T h_adv_resolver "$res_lbl")" \
+      "$(T h_adv_stats "$stats_lbl")" \
+      "$(T h_adv_masq_http "${H_MASQ_HTTP:-off}")" \
+      "$(T h_adv_quic "$quic_lbl")" \
+      "$(T h_adv_reset)" \
+      "$(T back)"
+    sel=$MENU
+    case $MENU in
+      0) echo "$(T ask_srv_bw_hint)"
+         ask "$(T ask_srv_up)" "$H_SRV_UP"; H_SRV_UP=$ANS
+         ask "$(T ask_srv_down)" "$H_SRV_DOWN"; H_SRV_DOWN=$ANS ;;
+      1) pick "$(T pick_ign_bw)" "$H_IGN_BW" off on; H_IGN_BW=$PICK ;;
+      2) pick "$(T pick_cc)" "$H_CC" default bbr reno; H_CC=$PICK
+         [ "$H_CC" = bbr ] && { pick "$(T pick_bbr_profile)" "$H_BBR_PROFILE" standard conservative aggressive; H_BBR_PROFILE=$PICK; } ;;
+      3) pick "$(T pick_sniguard)" "$H_SNI_GUARD" default dns-san strict disable; H_SNI_GUARD=$PICK ;;
+      4) ask "$(T ask_ech_key)" "$H_ECH_KEY"; H_ECH_KEY=$ANS ;;
+      5) pick "$(T pick_acme_ca)" "$H_ACME_CA" default letsencrypt zerossl; H_ACME_CA=$PICK
+         pick "$(T pick_acme_type)" "$H_ACME_TYPE" default http tls; H_ACME_TYPE=$PICK
+         if [ "$H_ACME_TYPE" != default ]; then
+           ask "$(T ask_acme_port)" "$H_ACME_PORT"
+           if [ -z "$ANS" ] || [[ $ANS =~ ^[0-9]+$ ]]; then H_ACME_PORT=$ANS; fi
+         else H_ACME_PORT=""; fi ;;
+      6) pick "$(T pick_speedtest)" "$H_SPEEDTEST" off on; H_SPEEDTEST=$PICK ;;
+      7) pick "$(T pick_disable_udp)" "$H_DISABLE_UDP" off on; H_DISABLE_UDP=$PICK
+         if [ "$H_DISABLE_UDP" = off ]; then
+           ask "$(T ask_udp_timeout)" "$H_UDP_TIMEOUT"; H_UDP_TIMEOUT=$ANS
+         fi ;;
+      8) pick "$(T pick_direct_mode)" "$H_DIRECT_MODE" default auto 4 46 64 6; H_DIRECT_MODE=$PICK
+         pick "$(T pick_fast_open)" "$H_FAST_OPEN" off on; H_FAST_OPEN=$PICK ;;
+      9) pick "$(T pick_resolver_type)" "$H_RESOLVER_TYPE" off udp tcp tls https; H_RESOLVER_TYPE=$PICK
+         if [ "$H_RESOLVER_TYPE" != off ]; then
+           ask "$(T ask_resolver_addr)" "${H_RESOLVER_ADDR:-1.1.1.1:853}"; H_RESOLVER_ADDR=$ANS
+           if [ "$H_RESOLVER_TYPE" = tls ] || [ "$H_RESOLVER_TYPE" = https ]; then
+             ask "$(T ask_resolver_sni)" "${H_RESOLVER_SNI:-cloudflare-dns.com}"; H_RESOLVER_SNI=$ANS
+           fi
+         fi ;;
+      10) ask "$(T ask_stats_listen)" "$H_STATS_LISTEN"; H_STATS_LISTEN=$ANS
+          if [ -n "$H_STATS_LISTEN" ]; then
+            ask "$(T ask_stats_secret)" "${H_STATS_SECRET:-$(rand_pass 16)}"; H_STATS_SECRET=$ANS
+          fi ;;
+      11) pick "$(T pick_masq_http)" "$H_MASQ_HTTP" off on; H_MASQ_HTTP=$PICK ;;
+      12) ask "$(T ask_quic_idle)" "$H_QUIC_IDLE"; H_QUIC_IDLE=$ANS
+          ask "$(T ask_quic_streams)" "$H_QUIC_STREAMS"
+          if [ -z "$ANS" ] || [[ $ANS =~ ^[0-9]+$ ]]; then H_QUIC_STREAMS=$ANS; fi ;;
+      13) H_SRV_UP="" H_SRV_DOWN="" H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
+          H_ACME_CA=default H_ACME_TYPE=default H_ACME_PORT="" H_SPEEDTEST=off H_DISABLE_UDP=off H_UDP_TIMEOUT=""
+          H_DIRECT_MODE=default H_FAST_OPEN=off H_RESOLVER_TYPE=off H_RESOLVER_ADDR="" H_RESOLVER_SNI=""
+          H_STATS_LISTEN="" H_STATS_SECRET="" H_MASQ_HTTP=off H_QUIC_IDLE="" H_QUIC_STREAMS=""
+          ok "$(T ok_hy2_adv_reset)"; pause ;;
+      14) return ;;
+    esac
+  done
+}
+
 hy2_menu() {
   load_all
   local sel=0 regen=0
   while :; do
-    local st tls_lbl masq_lbl hop_lbl obfs_note
+    local st tls_lbl masq_lbl hop_lbl obfs_note adv_n adv_lbl
     st=$([ "$H_ENABLED" = 1 ] && T on || T off)
     if [ "$H_TLS" = acme ]; then tls_lbl=$(T h_tls_acme "$H_DOMAIN")
     else tls_lbl=$(T h_tls_self "$H_SNI"); fi
     if [ "$H_MASQ_TYPE" = file ]; then masq_lbl=$(T h_masq_file "$SITE_DIR")
+    elif [ "$H_MASQ_TYPE" = string ]; then masq_lbl=$(T h_masq_string "${H_MASQ_STR:-Hello World}")
     else masq_lbl=$(T h_masq_proxy "$H_MASQ"); fi
     hop_lbl="$H_HOP"
     [ "$H_HOP" = on ] && hop_lbl="$H_HOP ($H_HOP_RANGE)"
-    obfs_note=$([ "$H_OBFS" = salamander ] && T h_obfs_sal || T h_obfs_off)
+    case "$H_OBFS" in
+      salamander) obfs_note=$(T h_obfs_sal) ;;
+      gecko)      obfs_note=$(T h_obfs_gecko) ;;
+      *)          obfs_note=$(T h_obfs_off) ;;
+    esac
+    adv_n=$(hy2_adv_count)
+    if [ "$adv_n" -gt 0 ]; then adv_lbl=$(T h_adv_custom "$adv_n"); else adv_lbl=$(T h_adv_default); fi
     local items=(
       "$(T h_item_port "$H_PORT")"
       "$(T h_item_hop "$hop_lbl")"
@@ -2973,6 +3330,7 @@ hy2_menu() {
       "$(T h_item_masq "$masq_lbl")"
       "$(T h_item_sniff "$H_SNIFF")"
       "$(T h_item_bw "${H_UP:-$(T h_auto_bbr)}" "${H_DOWN:-$(T h_auto_bbr)}")"
+      "$(T h_adv_menu "$adv_lbl")"
       "$(T item_keys "$([ $regen = 1 ] && T keys_regen || T keys_keep)")"
       "$(T apply_install_st "$st")"
       "$(T h_disable)"
@@ -2984,25 +3342,34 @@ hy2_menu() {
       0) ask "$(T ask_udp_port)" "$H_PORT"; [[ $ANS =~ ^[0-9]+$ ]] && H_PORT=$ANS ;;
       1) pick "$(T pick_hop)" "$H_HOP" off on; H_HOP=$PICK
          if [ "$H_HOP" = on ]; then ask "$(T ask_hop_range)" "$H_HOP_RANGE"; [[ $ANS =~ ^[0-9]+-[0-9]+$ ]] && H_HOP_RANGE=$ANS; fi ;;
-      2) pick "$(T pick_obfs)" "$H_OBFS" off salamander; H_OBFS=$PICK ;;
+      2) pick "$(T pick_obfs)" "$H_OBFS" off salamander gecko; H_OBFS=$PICK ;;
       3) pick "$(T pick_hy2_tls)" "$H_TLS" selfsigned acme; H_TLS=$PICK
          if [ "$H_TLS" = acme ]; then
            ask "$(T ask_domain_dnsonly "$(get_ip)")" "$H_DOMAIN"; H_DOMAIN=$ANS
            ask "$(T ask_acme_email)" "$H_EMAIL"; H_EMAIL=$ANS
          else
-           ask "$(T ask_self_sni)" "$H_SNI"; H_SNI=$ANS
+           ask "$(T ask_self_sni)" "$H_SNI"
+           ANS=${ANS#http://}; ANS=${ANS#https://}; ANS=${ANS%%/*}
+           [ -n "$ANS" ] && H_SNI=$ANS
          fi ;;
-      4) pick "$(T pick_masq_type)" "$H_MASQ_TYPE" proxy file; H_MASQ_TYPE=$PICK
-         [ "$H_MASQ_TYPE" = proxy ] && { ask "$(T ask_masq_url)" "$H_MASQ"; H_MASQ=$ANS; } ;;
+      4) pick "$(T pick_masq_type)" "$H_MASQ_TYPE" proxy file string; H_MASQ_TYPE=$PICK
+         if [ "$H_MASQ_TYPE" = proxy ]; then
+           ask "$(T ask_masq_url)" "$H_MASQ"
+           if [ -n "$ANS" ] && [[ $ANS != http://* ]] && [[ $ANS != https://* ]]; then ANS="https://$ANS"; fi
+           [ -n "$ANS" ] && H_MASQ=$ANS
+         elif [ "$H_MASQ_TYPE" = string ]; then
+           ask "$(T ask_masq_str)" "${H_MASQ_STR:-Hello World}"; H_MASQ_STR=$ANS
+         fi ;;
       5) pick "$(T pick_sniff)" "$H_SNIFF" on off; H_SNIFF=$PICK ;;
       6) echo "$(T hy2_bw_hint)"
          ask "$(T ask_up_bw)" "$H_UP"; H_UP=$ANS
          ask "$(T ask_down_bw)" "$H_DOWN"; H_DOWN=$ANS ;;
-      7) regen=$((1 - regen)) ;;
-      8) REGEN=$regen run_step apply_hy2 && { load_all; regen=0; }; pause ;;
-      9) run_step remove_hy2; pause; load_all ;;
-      10) run_step update_hy2_core; pause ;;
-      11) return ;;
+      7) hy2_adv_menu ;;
+      8) regen=$((1 - regen)) ;;
+      9) REGEN=$regen run_step apply_hy2 && { load_all; regen=0; }; pause ;;
+      10) run_step remove_hy2; pause; load_all ;;
+      11) run_step update_hy2_core; pause ;;
+      12) return ;;
     esac
   done
 }
