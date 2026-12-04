@@ -123,6 +123,44 @@ declare -A I18N_EN=(
   [xray_disable_direct]="Disable direct profile"
   [xray_disable_cdn]="Disable CDN profile"
   [xray_update]="Update Xray core"
+  [x_adv_menu]="Server tuning (optional)  [%s]"
+  [x_adv_title]="Xray server tuning (all optional, defaults preserved)"
+  [x_adv_log]="Log level / DNS  : %s"
+  [x_adv_dns]="Built-in DNS     : %s"
+  [x_adv_routing]="Routing strategy : %s"
+  [x_adv_blocks]="Traffic blocks   : %s"
+  [x_adv_block_dom]="Blocked domains  : %s"
+  [x_adv_sniff]="Sniffing         : %s"
+  [x_adv_sockopt]="Direct sockopt   : %s"
+  [x_adv_policy]="Policy timeouts  : %s"
+  [x_adv_stats]="Stats + API      : %s"
+  [x_adv_reality]="REALITY versions : %s"
+  [x_adv_apply]=">> Save & apply to Xray"
+  [x_adv_reset]="Reset all tuning to defaults"
+  [pick_x_loglevel]="Xray log level"
+  [pick_x_dnslog]="Log DNS queries (dnsLog)?"
+  [pick_x_dns]="Built-in Xray DNS (off = system resolver)"
+  [ask_x_dns_server]="Custom DNS server (e.g. https://1.1.1.1/dns-query or 8.8.8.8)"
+  [pick_x_dns_query]="DNS queryStrategy"
+  [pick_x_routing_ds]="Routing domainStrategy"
+  [pick_x_block_bt]="Block BitTorrent traffic?"
+  [pick_x_block_ads]="Block ads (geosite:category-ads-all)?"
+  [pick_x_block_quic]="Block QUIC (UDP 443)?"
+  [ask_x_block_dom]="Extra blocked domains (space-separated, empty = none)"
+  [pick_x_sniff]="Enable protocol sniffing (http/tls/quic)?"
+  [pick_x_sniff_route]="Sniffing routeOnly (do not override destination IP)?"
+  [pick_x_out_ds]="Direct outbound domainStrategy (auto = follows IPv6 tuning)"
+  [pick_x_tfo]="Enable TCP Fast Open on direct outbound?"
+  [ask_x_keepalive]="TCP keepalive interval in seconds (empty = default)"
+  [pick_x_tcp_cc]="TCP congestion control on direct outbound (empty = system default)"
+  [ask_x_conn_idle]="Policy connIdle timeout in seconds (empty = default 300)"
+  [ask_x_buf_size]="Policy bufferSize per connection in KB (empty = default; e.g. 4 for low RAM)"
+  [pick_x_stats]="Enable Xray StatsService API on 127.0.0.1?"
+  [ask_x_api_port]="Local API port (127.0.0.1 only)"
+  [ask_x_minver]="REALITY minClientVer (empty = no limit, e.g. 25.9.11)"
+  [ask_x_maxver]="REALITY maxClientVer (empty = no limit)"
+  [ok_x_adv_saved]="Xray server tuning saved."
+  [ok_x_adv_reset]="Xray server tuning reset to defaults."
 
   # Direct menu
   [direct_title]="Xray Direct profile (REALITY / TLS / VLESS Encryption)"
@@ -412,6 +450,44 @@ declare -A I18N_JA=(
   [xray_disable_direct]="Direct プロファイルを無効化"
   [xray_disable_cdn]="CDN プロファイルを無効化"
   [xray_update]="Xray コアを更新"
+  [x_adv_menu]="サーバー詳細チューニング（任意） [%s]"
+  [x_adv_title]="Xray サーバー詳細チューニング（すべて任意・既定値維持）"
+  [x_adv_log]="ログレベル / DNS : %s"
+  [x_adv_dns]="内蔵 DNS         : %s"
+  [x_adv_routing]="ルーティング戦略 : %s"
+  [x_adv_blocks]="通信ブロック     : %s"
+  [x_adv_block_dom]="追加ブロック対象 : %s"
+  [x_adv_sniff]="プロトコル判別   : %s"
+  [x_adv_sockopt]="Direct sockopt   : %s"
+  [x_adv_policy]="接続ポリシー     : %s"
+  [x_adv_stats]="統計 + API       : %s"
+  [x_adv_reality]="REALITY 制限版   : %s"
+  [x_adv_apply]=">> 保存して Xray に適用"
+  [x_adv_reset]="詳細設定をすべてデフォルトに戻す"
+  [pick_x_loglevel]="Xray ログレベル"
+  [pick_x_dnslog]="DNS クエリログ（dnsLog）を出力しますか？"
+  [pick_x_dns]="Xray 内蔵 DNS（off = システムの DNS を使用）"
+  [ask_x_dns_server]="カスタム DNS（例: https://1.1.1.1/dns-query または 8.8.8.8）"
+  [pick_x_dns_query]="DNS queryStrategy"
+  [pick_x_routing_ds]="ルーティングの domainStrategy"
+  [pick_x_block_bt]="BitTorrent 通信をブロックしますか？"
+  [pick_x_block_ads]="広告ドメイン（geosite:category-ads-all）をブロックしますか？"
+  [pick_x_block_quic]="QUIC（UDP 443）をブロックしますか？"
+  [ask_x_block_dom]="追加でブロックするドメイン（スペース区切り、空欄でなし）"
+  [pick_x_sniff]="プロトコル判別（http/tls/quic）を有効化しますか？"
+  [pick_x_sniff_route]="routeOnly（ルーティングのみ使用し宛先 IP を書き換えない）？"
+  [pick_x_out_ds]="Direct 出入口の domainStrategy（auto = IPv6 チューニングに連動）"
+  [pick_x_tfo]="Direct 出入口で TCP Fast Open を有効化しますか？"
+  [ask_x_keepalive]="TCP Keepalive 間隔（秒・空欄で既定値）"
+  [pick_x_tcp_cc]="Direct 出入口の TCP 輻輳制御（default = OS 既定）"
+  [ask_x_conn_idle]="Policy connIdle タイムアウト（秒・空欄で既定 300）"
+  [ask_x_buf_size]="Policy 接続ごとの bufferSize（KB・空欄で既定、省メモリ時は 4 など）"
+  [pick_x_stats]="Xray StatsService API（127.0.0.1 専用）を有効化しますか？"
+  [ask_x_api_port]="ローカル API ポート（127.0.0.1 のみ）"
+  [ask_x_minver]="REALITY minClientVer（空欄で制限なし、例: 25.9.11）"
+  [ask_x_maxver]="REALITY maxClientVer（空欄で制限なし）"
+  [ok_x_adv_saved]="Xray サーバー詳細チューニングを保存しました。"
+  [ok_x_adv_reset]="Xray サーバー詳細チューニングをデフォルトに戻しました。"
 
   # Direct menu
   [direct_title]="Xray Direct プロファイル（REALITY / TLS / VLESS Encryption）"
@@ -701,6 +777,44 @@ declare -A I18N_ZHTW=(
   [xray_disable_direct]="停用 Direct 直連節點"
   [xray_disable_cdn]="停用 CDN 節點"
   [xray_update]="更新 Xray 核心"
+  [x_adv_menu]="伺服器進階調校（選填）  [%s]"
+  [x_adv_title]="Xray 伺服器進階調校（皆為選填，預設值不變）"
+  [x_adv_log]="日誌層級 / DNS   : %s"
+  [x_adv_dns]="內建 DNS         : %s"
+  [x_adv_routing]="路由網域策略     : %s"
+  [x_adv_blocks]="流量封鎖規則     : %s"
+  [x_adv_block_dom]="額外封鎖網域     : %s"
+  [x_adv_sniff]="協定探測         : %s"
+  [x_adv_sockopt]="Direct sockopt   : %s"
+  [x_adv_policy]="連線逾時與緩衝   : %s"
+  [x_adv_stats]="流量統計 + API   : %s"
+  [x_adv_reality]="REALITY 版本限制 : %s"
+  [x_adv_apply]=">> 儲存並套用到 Xray"
+  [x_adv_reset]="全部重設為預設值"
+  [pick_x_loglevel]="選擇 Xray 日誌層級"
+  [pick_x_dnslog]="是否記錄 DNS 查詢（dnsLog）？"
+  [pick_x_dns]="Xray 內建 DNS（off = 使用系統解析器）"
+  [ask_x_dns_server]="自訂 DNS 伺服器（例：https://1.1.1.1/dns-query 或 8.8.8.8）"
+  [pick_x_dns_query]="DNS queryStrategy"
+  [pick_x_routing_ds]="路由 domainStrategy"
+  [pick_x_block_bt]="是否封鎖 BitTorrent 流量？"
+  [pick_x_block_ads]="是否封鎖廣告網域（geosite:category-ads-all）？"
+  [pick_x_block_quic]="是否封鎖 QUIC（UDP 443）？"
+  [ask_x_block_dom]="額外封鎖的網域（空白分隔，留空不設）"
+  [pick_x_sniff]="是否啟用協定探測（http/tls/quic）？"
+  [pick_x_sniff_route]="探測僅用於路由（routeOnly，不覆寫目標 IP）？"
+  [pick_x_out_ds]="Direct 出站 domainStrategy（auto = 跟隨 IPv6 調校）"
+  [pick_x_tfo]="Direct 出站是否啟用 TCP Fast Open？"
+  [ask_x_keepalive]="TCP Keepalive 間隔秒數（留空使用預設）"
+  [pick_x_tcp_cc]="Direct 出站 TCP 壅塞控制（default = 系統預設）"
+  [ask_x_conn_idle]="Policy connIdle 閒置逾時秒數（留空預設 300）"
+  [ask_x_buf_size]="Policy 單一連線 bufferSize（KB，留空預設；低記憶體可設 4）"
+  [pick_x_stats]="是否於 127.0.0.1 啟用 Xray StatsService API？"
+  [ask_x_api_port]="本機 API 連接埠（僅監聽 127.0.0.1）"
+  [ask_x_minver]="REALITY minClientVer（留空不限制，例：25.9.11）"
+  [ask_x_maxver]="REALITY maxClientVer（留空不限制）"
+  [ok_x_adv_saved]="已儲存 Xray 伺服器進階調校。"
+  [ok_x_adv_reset]="已將 Xray 伺服器進階調校重設為預設值。"
 
   # Direct menu
   [direct_title]="Xray Direct 直連設定（REALITY / TLS / VLESS Encryption）"
@@ -990,6 +1104,44 @@ declare -A I18N_ZHCN=(
   [xray_disable_direct]="停用 Direct 直连节点"
   [xray_disable_cdn]="停用 CDN 节点"
   [xray_update]="更新 Xray 核心"
+  [x_adv_menu]="服务器进阶调优（选填）  [%s]"
+  [x_adv_title]="Xray 服务器进阶调优（均为选填，默认值不变）"
+  [x_adv_log]="日志级别 / DNS   : %s"
+  [x_adv_dns]="内置 DNS         : %s"
+  [x_adv_routing]="路由域名策略     : %s"
+  [x_adv_blocks]="流量拦截规则     : %s"
+  [x_adv_block_dom]="额外拦截域名     : %s"
+  [x_adv_sniff]="协议嗅探         : %s"
+  [x_adv_sockopt]="Direct sockopt   : %s"
+  [x_adv_policy]="连接超时与缓冲   : %s"
+  [x_adv_stats]="流量统计 + API   : %s"
+  [x_adv_reality]="REALITY 版本限制 : %s"
+  [x_adv_apply]=">> 保存并应用到 Xray"
+  [x_adv_reset]="全部重置为默认值"
+  [pick_x_loglevel]="选择 Xray 日志级别"
+  [pick_x_dnslog]="是否记录 DNS 查询（dnsLog）？"
+  [pick_x_dns]="Xray 内置 DNS（off = 使用系统解析器）"
+  [ask_x_dns_server]="自定义 DNS 服务器（例：https://1.1.1.1/dns-query 或 8.8.8.8）"
+  [pick_x_dns_query]="DNS queryStrategy"
+  [pick_x_routing_ds]="路由 domainStrategy"
+  [pick_x_block_bt]="是否拦截 BitTorrent 流量？"
+  [pick_x_block_ads]="是否拦截广告域名（geosite:category-ads-all）？"
+  [pick_x_block_quic]="是否拦截 QUIC（UDP 443）？"
+  [ask_x_block_dom]="额外拦截的域名（空格分隔，留空不设）"
+  [pick_x_sniff]="是否启用协议嗅探（http/tls/quic）？"
+  [pick_x_sniff_route]="嗅探仅用于路由（routeOnly，不覆盖目标 IP）？"
+  [pick_x_out_ds]="Direct 出站 domainStrategy（auto = 跟随 IPv6 调优）"
+  [pick_x_tfo]="Direct 出站是否启用 TCP Fast Open？"
+  [ask_x_keepalive]="TCP Keepalive 间隔秒数（留空使用默认）"
+  [pick_x_tcp_cc]="Direct 出站 TCP 拥塞控制（default = 系统默认）"
+  [ask_x_conn_idle]="Policy connIdle 空闲超时秒数（留空默认 300）"
+  [ask_x_buf_size]="Policy 单连接 bufferSize（KB，留空默认；低内存可设 4）"
+  [pick_x_stats]="是否在 127.0.0.1 启用 Xray StatsService API？"
+  [ask_x_api_port]="本地 API 端口（仅监听 127.0.0.1）"
+  [ask_x_minver]="REALITY minClientVer（留空不限制，例：25.9.11）"
+  [ask_x_maxver]="REALITY maxClientVer（留空不限制）"
+  [ok_x_adv_saved]="已保存 Xray 服务器进阶调优。"
+  [ok_x_adv_reset]="已将 Xray 服务器进阶调优重置为默认值。"
 
   # Direct menu
   [direct_title]="Xray Direct 直连配置（REALITY / TLS / VLESS Encryption）"
@@ -1451,6 +1603,7 @@ load_env() { [ -f "$1" ] && . "$1"; return 0; }
 
 D_VARS="D_ENABLED D_SECURITY D_SNI D_TARGET D_XVER D_DOMAIN D_NETWORK D_ENC D_FP D_PORT D_XMODE D_XMUX D_MAXDIFF D_PATH D_UUID D_PRIV D_PUB D_SID D_DEC D_ENCSTR D_ENC_KIND D_LOCALPORT"
 C_VARS="C_ENABLED C_MODE C_DOMAIN C_PORT C_TOKEN C_TUNNEL_PORT C_ECH C_ECHCFG C_ADDR C_ENC C_FP C_XMODE C_XMUX C_PATH C_UUID C_DEC C_ENCSTR C_ENC_KIND C_LOCALPORT"
+X_VARS="X_LOGLEVEL X_DNSLOG X_DNS_MODE X_DNS_SERVER X_DNS_QUERY X_ROUTING_DS X_BLOCK_BT X_BLOCK_ADS X_BLOCK_QUIC X_BLOCK_DOMAINS X_SNIFF X_SNIFF_ROUTE X_OUT_DS X_TFO X_KEEPALIVE X_TCP_CC X_POLICY_IDLE X_POLICY_BUF X_STATS X_API_PORT X_REALITY_MINVER X_REALITY_MAXVER"
 H_VARS="H_ENABLED H_PORT H_HOP H_HOP_RANGE H_OBFS H_OBFS_PASS H_PASS H_TLS H_DOMAIN H_EMAIL H_SNI H_MASQ_TYPE H_MASQ H_MASQ_STR H_MASQ_HTTP H_SNIFF H_UP H_DOWN H_PIN H_PUBPIN H_SRV_UP H_SRV_DOWN H_IGN_BW H_CC H_BBR_PROFILE H_SNI_GUARD H_ECH_KEY H_ACME_CA H_ACME_TYPE H_ACME_PORT H_SPEEDTEST H_DISABLE_UDP H_UDP_TIMEOUT H_DIRECT_MODE H_FAST_OPEN H_RESOLVER_TYPE H_RESOLVER_ADDR H_RESOLVER_SNI H_STATS_LISTEN H_STATS_SECRET H_QUIC_IDLE H_QUIC_STREAMS"
 W_VARS="W_ENABLED W_MODE W_DOMAINS"
 T_VARS="T_APPLIED T_IPV6_OFF T_BW T_BBR T_NTP T_SWAP"
@@ -1463,6 +1616,10 @@ defaults() {
   D_FP=chrome D_PORT=443 D_XMODE=auto D_XMUX=on D_MAXDIFF=60000 D_PATH="" D_UUID="" D_PRIV="" D_PUB="" D_SID="" D_DEC="" D_ENCSTR="" D_ENC_KIND="" D_LOCALPORT=10443
   C_ENABLED=0 C_MODE=origin C_DOMAIN="" C_PORT=8443 C_TOKEN="" C_TUNNEL_PORT=8088 C_ECH=on C_ECHCFG=$ECH_DEFAULT C_ADDR=cloudflare-ech.com C_ENC=x25519
   C_FP=chrome C_XMODE=auto C_XMUX=on C_PATH="" C_UUID="" C_DEC="" C_ENCSTR="" C_ENC_KIND="" C_LOCALPORT=10444
+  X_LOGLEVEL=warning X_DNSLOG=off X_DNS_MODE=off X_DNS_SERVER="" X_DNS_QUERY=UseIPv4 X_ROUTING_DS=AsIs
+  X_BLOCK_BT=on X_BLOCK_ADS=off X_BLOCK_QUIC=off X_BLOCK_DOMAINS="" X_SNIFF=on X_SNIFF_ROUTE=on
+  X_OUT_DS=auto X_TFO=off X_KEEPALIVE="" X_TCP_CC=default X_POLICY_IDLE="" X_POLICY_BUF=""
+  X_STATS=off X_API_PORT=10085 X_REALITY_MINVER="" X_REALITY_MAXVER=""
   H_ENABLED=0 H_PORT=443 H_HOP=off H_HOP_RANGE=20000-50000 H_OBFS=off H_OBFS_PASS="" H_PASS="" H_TLS=selfsigned H_DOMAIN="" H_EMAIL="" H_SNI=www.bing.com
   H_MASQ_TYPE=proxy H_MASQ=https://www.bing.com H_MASQ_STR="Hello World" H_MASQ_HTTP=off H_SNIFF=on H_UP="" H_DOWN="" H_PIN="" H_PUBPIN=""
   H_SRV_UP="" H_SRV_DOWN="" H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
@@ -1474,14 +1631,15 @@ defaults() {
 }
 load_all() {
   defaults
-  load_env "$STATE/direct.env"; load_env "$STATE/cdn.env"; load_env "$STATE/hy2.env"
+  load_env "$STATE/direct.env"; load_env "$STATE/cdn.env"; load_env "$STATE/xray-adv.env"; load_env "$STATE/hy2.env"
   load_env "$STATE/warp.env"; load_env "$STATE/tune.env"
 }
-save_direct() { save_env "$STATE/direct.env" $D_VARS; }
-save_cdn()    { save_env "$STATE/cdn.env" $C_VARS; }
-save_hy2()    { save_env "$STATE/hy2.env" $H_VARS; }
-save_warp()   { save_env "$STATE/warp.env" $W_VARS; }
-save_tune()   { save_env "$STATE/tune.env" $T_VARS; }
+save_direct()   { save_env "$STATE/direct.env" $D_VARS; }
+save_cdn()      { save_env "$STATE/cdn.env" $C_VARS; }
+save_xray_adv() { save_env "$STATE/xray-adv.env" $X_VARS; }
+save_hy2()      { save_env "$STATE/hy2.env" $H_VARS; }
+save_warp()     { save_env "$STATE/warp.env" $W_VARS; }
+save_tune()     { save_env "$STATE/tune.env" $T_VARS; }
 
 # ---- multi-user helpers ($STATE/users.tsv: name<TAB>uuid<TAB>hy2pass) --------
 gen_uuid() {
@@ -1829,7 +1987,13 @@ check_reality_dest() {
 # ============================================================================
 build_xray_config() { # writes to $1
   local out=$1 inb='[]' obj net freedom_ds=UseIPv4 dclients cclients
-  local sniff='{"enabled":true,"destOverride":["http","tls","quic"],"routeOnly":true}'
+  local sniff
+  if [ "${X_SNIFF:-on}" = on ]; then
+    sniff=$(jq -n --argjson ro "$([ "${X_SNIFF_ROUTE:-on}" = on ] && echo true || echo false)" \
+      '{enabled:true, destOverride:["http","tls","quic"], routeOnly:$ro}')
+  else
+    sniff='{"enabled":false}'
+  fi
 
   if [ "$D_ENABLED" = 1 ]; then
     net=$(d_net)
@@ -1837,7 +2001,8 @@ build_xray_config() { # writes to $1
     obj=$(jq -n --argjson clients "$dclients" --arg dec "$(d_dec)" --arg net "$net" \
       --arg sec "$D_SECURITY" --arg sni "$D_SNI" --arg target "$(d_target)" --arg priv "$D_PRIV" --arg sid "$D_SID" \
       --arg path "$D_PATH" --arg mode "$D_XMODE" --arg xmux "$D_XMUX" --argjson maxdiff "${D_MAXDIFF:-0}" \
-      --argjson xver "${D_XVER:-0}" --argjson port "$D_PORT" --argjson lport "$D_LOCALPORT" --argjson sniff "$sniff" '
+      --argjson xver "${D_XVER:-0}" --argjson port "$D_PORT" --argjson lport "$D_LOCALPORT" --argjson sniff "$sniff" \
+      --arg minver "${X_REALITY_MINVER:-}" --arg maxver "${X_REALITY_MAXVER:-}" '
       {
         tag: "direct-in", protocol: "vless",
         listen: (if $sec == "tls" then "127.0.0.1" else "0.0.0.0" end),
@@ -1845,7 +2010,13 @@ build_xray_config() { # writes to $1
         settings: { clients: $clients, decryption: $dec },
         streamSettings: (
           { network: $net, security: (if $sec == "reality" then "reality" else "none" end) }
-          + (if $sec == "reality" then { realitySettings: ({ target: $target, serverNames: [$sni], privateKey: $priv, shortIds: [$sid] } + (if $xver > 0 then { xver: $xver } else {} end) + (if $maxdiff > 0 then { maxTimeDiff: $maxdiff } else {} end)) } else {} end)
+          + (if $sec == "reality" then { realitySettings: (
+              { target: $target, serverNames: [$sni], privateKey: $priv, shortIds: [$sid] }
+              + (if $xver > 0 then { xver: $xver } else {} end)
+              + (if $maxdiff > 0 then { maxTimeDiff: $maxdiff } else {} end)
+              + (if $minver != "" then { minClientVer: $minver } else {} end)
+              + (if $maxver != "" then { maxClientVer: $maxver } else {} end)
+            ) } else {} end)
           + (if $net == "xhttp" then { xhttpSettings: ({ path: $path, mode: $mode } + (if $xmux == "on" then { xPaddingBytes: "100-1000" } else {} end)) } else {} end)
         ),
         sniffing: $sniff
@@ -1866,7 +2037,67 @@ build_xray_config() { # writes to $1
     inb=$(jq --argjson o "$obj" '. + [$o]' <<<"$inb")
   fi
 
-  [ "$T_APPLIED" = 1 ] && [ "$T_IPV6_OFF" = no ] && freedom_ds=AsIs
+  if [ "${X_OUT_DS:-auto}" != auto ]; then
+    freedom_ds=$X_OUT_DS
+  elif [ "$T_APPLIED" = 1 ] && [ "$T_IPV6_OFF" = no ]; then
+    freedom_ds=AsIs
+  fi
+
+  local sockopt
+  sockopt=$(jq -n --arg fds "$freedom_ds" --arg tfo "${X_TFO:-off}" --arg ka "${X_KEEPALIVE:-}" --arg cc "${X_TCP_CC:-default}" '
+    { domainStrategy: $fds }
+    + (if $tfo == "on" then { tcpFastOpen: true } else {} end)
+    + (if ($ka | test("^[0-9]+$")) then { tcpKeepAliveInterval: ($ka | tonumber) } else {} end)
+    + (if $cc != "default" and $cc != "" then { tcpCongestion: $cc } else {} end)')
+
+  local log_obj
+  log_obj=$(jq -n --arg ll "${X_LOGLEVEL:-warning}" --arg dl "${X_DNSLOG:-off}" \
+    '{ loglevel: $ll } + (if $dl == "on" then { dnsLog: true } else {} end)')
+
+  local dns_obj='null'
+  if [ "${X_DNS_MODE:-off}" != off ]; then
+    local dns_srv=""
+    case "$X_DNS_MODE" in
+      cf-doh)     dns_srv="https://1.1.1.1/dns-query" ;;
+      google-doh) dns_srv="https://8.8.8.8/dns-query" ;;
+      custom)     dns_srv=$X_DNS_SERVER ;;
+    esac
+    if [ -n "$dns_srv" ]; then
+      dns_obj=$(jq -n --arg s "$dns_srv" --arg qs "${X_DNS_QUERY:-UseIPv4}" '{ servers: [$s], queryStrategy: $qs }')
+    fi
+  fi
+
+  local stats_obj='null' api_obj='null' policy_obj='null'
+  if [ "${X_STATS:-off}" = on ]; then
+    stats_obj='{}'
+    api_obj=$(jq -n --arg p "${X_API_PORT:-10085}" '{ tag: "api", listen: ("127.0.0.1:" + $p), services: ["StatsService"] }')
+  fi
+  if [ "${X_STATS:-off}" = on ] || [ -n "${X_POLICY_IDLE:-}" ] || [ -n "${X_POLICY_BUF:-}" ]; then
+    policy_obj=$(jq -n --arg st "${X_STATS:-off}" --arg idle "${X_POLICY_IDLE:-}" --arg buf "${X_POLICY_BUF:-}" '
+      (if $st == "on" then { system: { statsInboundUplink: true, statsInboundDownlink: true, statsOutboundUplink: true, statsOutboundDownlink: true } } else {} end)
+      + { levels: { "0": (
+          {}
+          + (if $st == "on" then { statsUserUplink: true, statsUserDownlink: true } else {} end)
+          + (if ($idle | test("^[0-9]+$")) then { connIdle: ($idle | tonumber) } else {} end)
+          + (if ($buf | test("^[0-9]+$")) then { bufferSize: ($buf | tonumber) } else {} end)
+        ) } }')
+  fi
+
+  local bdom_rule='null'
+  if [ -n "${X_BLOCK_DOMAINS:-}" ]; then
+    local bdlist d
+    bdlist=$(for d in ${X_BLOCK_DOMAINS//,/ }; do
+      case "$d" in
+        http://*|https://*) d=${d#*://}; d=${d%%/*}; [ -n "$d" ] && echo "domain:$d" ;;
+        domain:*|full:*|regexp:*|keyword:*|geosite:*|ext:*) echo "$d" ;;
+        "") ;;
+        *) echo "domain:$d" ;;
+      esac
+    done | jq -R . | jq -s .)
+    if [ "$(jq 'length' <<<"$bdlist")" -gt 0 ]; then
+      bdom_rule=$(jq -n --argjson d "$bdlist" '{type:"field", domain: $d, outboundTag:"block"}')
+    fi
+  fi
 
   local warp='null' wrule='null' hywrule='null'
   if [ "$W_ENABLED" = 1 ] && [ -f "$WARPDIR/xray-warp.json" ]; then
@@ -1894,20 +2125,31 @@ build_xray_config() { # writes to $1
     fi
   fi
 
-  jq -n --argjson inb "$inb" --arg fds "$freedom_ds" --argjson warp "$warp" --argjson wrule "$wrule" --argjson hywrule "$hywrule" '
-  {
-    log: { loglevel: "warning" },
+  jq -n --argjson log "$log_obj" --argjson dns "$dns_obj" --argjson stats "$stats_obj" --argjson api "$api_obj" \
+    --argjson policy "$policy_obj" --argjson inb "$inb" --argjson sockopt "$sockopt" \
+    --arg rds "${X_ROUTING_DS:-AsIs}" --arg bbt "${X_BLOCK_BT:-on}" --arg bads "${X_BLOCK_ADS:-off}" \
+    --arg bquic "${X_BLOCK_QUIC:-off}" --argjson bdom "$bdom_rule" \
+    --argjson warp "$warp" --argjson wrule "$wrule" --argjson hywrule "$hywrule" '
+  { log: $log }
+  + (if $dns != null then { dns: $dns } else {} end)
+  + (if $stats != null then { stats: $stats } else {} end)
+  + (if $api != null then { api: $api } else {} end)
+  + (if $policy != null then { policy: $policy } else {} end)
+  + {
     inbounds: $inb,
     outbounds: (
-      [ { tag: "direct", protocol: "freedom", streamSettings: { sockopt: { domainStrategy: $fds } } },
+      [ { tag: "direct", protocol: "freedom", streamSettings: { sockopt: $sockopt } },
         { tag: "block", protocol: "blackhole" } ]
       + (if $warp != null then [$warp] else [] end)
     ),
     routing: {
-      domainStrategy: "AsIs",
+      domainStrategy: $rds,
       rules: (
-        [ { type: "field", ip: ["geoip:private"], outboundTag: "block" },
-          { type: "field", protocol: ["bittorrent"], outboundTag: "block" } ]
+        [ { type: "field", ip: ["geoip:private"], outboundTag: "block" } ]
+        + (if $bbt == "on" then [{ type: "field", protocol: ["bittorrent"], outboundTag: "block" }] else [] end)
+        + (if $bads == "on" then [{ type: "field", domain: ["geosite:category-ads-all"], outboundTag: "block" }] else [] end)
+        + (if $bquic == "on" then [{ type: "field", network: "udp", port: "443", outboundTag: "block" }] else [] end)
+        + (if $bdom != null then [$bdom] else [] end)
         + (if $hywrule != null then [$hywrule] else [] end)
         + (if $wrule != null then [$wrule] else [] end)
       )
@@ -2908,19 +3150,120 @@ self_steal_menu() {
   done
 }
 
+xray_adv_count() {
+  local c=0
+  { [ "${X_LOGLEVEL:-warning}" != warning ] || [ "${X_DNSLOG:-off}" = on ]; } && c=$((c+1))
+  [ "${X_DNS_MODE:-off}" != off ] && c=$((c+1))
+  [ "${X_ROUTING_DS:-AsIs}" != AsIs ] && c=$((c+1))
+  { [ "${X_BLOCK_BT:-on}" != on ] || [ "${X_BLOCK_ADS:-off}" = on ] || [ "${X_BLOCK_QUIC:-off}" = on ]; } && c=$((c+1))
+  [ -n "${X_BLOCK_DOMAINS:-}" ] && c=$((c+1))
+  { [ "${X_SNIFF:-on}" != on ] || [ "${X_SNIFF_ROUTE:-on}" != on ]; } && c=$((c+1))
+  { [ "${X_OUT_DS:-auto}" != auto ] || [ "${X_TFO:-off}" = on ] || [ -n "${X_KEEPALIVE:-}" ] || [ "${X_TCP_CC:-default}" != default ]; } && c=$((c+1))
+  { [ -n "${X_POLICY_IDLE:-}" ] || [ -n "${X_POLICY_BUF:-}" ]; } && c=$((c+1))
+  [ "${X_STATS:-off}" = on ] && c=$((c+1))
+  { [ -n "${X_REALITY_MINVER:-}" ] || [ -n "${X_REALITY_MAXVER:-}" ]; } && c=$((c+1))
+  echo "$c"
+}
+
+xray_adv_menu() {
+  load_all
+  local sel=0
+  while :; do
+    local log_lbl dns_lbl blk_lbl sniff_lbl sock_lbl pol_lbl st_lbl rver_lbl
+    log_lbl="${X_LOGLEVEL:-warning} (dnsLog=${X_DNSLOG:-off})"
+    if [ "${X_DNS_MODE:-off}" = off ]; then dns_lbl=$(T off)
+    else dns_lbl="$X_DNS_MODE ($X_DNS_QUERY)"; fi
+    blk_lbl="bt=${X_BLOCK_BT:-on} ads=${X_BLOCK_ADS:-off} quic=${X_BLOCK_QUIC:-off}"
+    if [ "${X_SNIFF:-on}" = on ]; then sniff_lbl="on (routeOnly=${X_SNIFF_ROUTE:-on})"
+    else sniff_lbl=$(T off); fi
+    sock_lbl="ds=${X_OUT_DS:-auto} tfo=${X_TFO:-off}${X_KEEPALIVE:+ ka=${X_KEEPALIVE}s}$([ "${X_TCP_CC:-default}" != default ] && echo " cc=$X_TCP_CC")"
+    if [ -n "${X_POLICY_IDLE:-}" ] || [ -n "${X_POLICY_BUF:-}" ]; then
+      pol_lbl="idle=${X_POLICY_IDLE:-300}s buf=${X_POLICY_BUF:-default}KB"
+    else pol_lbl=$(T h_adv_default); fi
+    if [ "${X_STATS:-off}" = on ]; then st_lbl="ON (127.0.0.1:${X_API_PORT:-10085})"
+    else st_lbl=$(T off); fi
+    if [ -n "${X_REALITY_MINVER:-}" ] || [ -n "${X_REALITY_MAXVER:-}" ]; then
+      rver_lbl="min=${X_REALITY_MINVER:--} max=${X_REALITY_MAXVER:--}"
+    else rver_lbl=$(T h_adv_default); fi
+
+    menu "$(T x_adv_title)" "$sel" \
+      "$(T x_adv_log "$log_lbl")" \
+      "$(T x_adv_dns "$dns_lbl")" \
+      "$(T x_adv_routing "${X_ROUTING_DS:-AsIs}")" \
+      "$(T x_adv_blocks "$blk_lbl")" \
+      "$(T x_adv_block_dom "${X_BLOCK_DOMAINS:-$(T off)}")" \
+      "$(T x_adv_sniff "$sniff_lbl")" \
+      "$(T x_adv_sockopt "$sock_lbl")" \
+      "$(T x_adv_policy "$pol_lbl")" \
+      "$(T x_adv_stats "$st_lbl")" \
+      "$(T x_adv_reality "$rver_lbl")" \
+      "$(T x_adv_apply)" \
+      "$(T x_adv_reset)" \
+      "$(T back)"
+    sel=$MENU
+    case $MENU in
+      0) pick "$(T pick_x_loglevel)" "$X_LOGLEVEL" warning error info none; X_LOGLEVEL=$PICK
+         pick "$(T pick_x_dnslog)" "$X_DNSLOG" off on; X_DNSLOG=$PICK ;;
+      1) pick "$(T pick_x_dns)" "$X_DNS_MODE" off cf-doh google-doh custom; X_DNS_MODE=$PICK
+         if [ "$X_DNS_MODE" = custom ]; then ask "$(T ask_x_dns_server)" "$X_DNS_SERVER"; X_DNS_SERVER=$ANS; fi
+         [ "$X_DNS_MODE" != off ] && { pick "$(T pick_x_dns_query)" "$X_DNS_QUERY" UseIPv4 UseIP UseIPv6 UseIPv4v6; X_DNS_QUERY=$PICK; } ;;
+      2) pick "$(T pick_x_routing_ds)" "$X_ROUTING_DS" AsIs IPIfNonMatch IPOnDemand; X_ROUTING_DS=$PICK ;;
+      3) pick "$(T pick_x_block_bt)" "$X_BLOCK_BT" on off; X_BLOCK_BT=$PICK
+         pick "$(T pick_x_block_ads)" "$X_BLOCK_ADS" off on; X_BLOCK_ADS=$PICK
+         pick "$(T pick_x_block_quic)" "$X_BLOCK_QUIC" off on; X_BLOCK_QUIC=$PICK ;;
+      4) ask "$(T ask_x_block_dom)" "$X_BLOCK_DOMAINS"; X_BLOCK_DOMAINS=$ANS ;;
+      5) pick "$(T pick_x_sniff)" "$X_SNIFF" on off; X_SNIFF=$PICK
+         [ "$X_SNIFF" = on ] && { pick "$(T pick_x_sniff_route)" "$X_SNIFF_ROUTE" on off; X_SNIFF_ROUTE=$PICK; } ;;
+      6) pick "$(T pick_x_out_ds)" "$X_OUT_DS" auto UseIPv4 UseIP UseIPv4v6 AsIs; X_OUT_DS=$PICK
+         pick "$(T pick_x_tfo)" "$X_TFO" off on; X_TFO=$PICK
+         ask "$(T ask_x_keepalive)" "$X_KEEPALIVE"
+         if [ -z "$ANS" ] || [[ $ANS =~ ^[0-9]+$ ]]; then X_KEEPALIVE=$ANS; fi
+         pick "$(T pick_x_tcp_cc)" "$X_TCP_CC" default bbr cubic; X_TCP_CC=$PICK ;;
+      7) ask "$(T ask_x_conn_idle)" "$X_POLICY_IDLE"
+         if [ -z "$ANS" ] || [[ $ANS =~ ^[0-9]+$ ]]; then X_POLICY_IDLE=$ANS; fi
+         ask "$(T ask_x_buf_size)" "$X_POLICY_BUF"
+         if [ -z "$ANS" ] || [[ $ANS =~ ^[0-9]+$ ]]; then X_POLICY_BUF=$ANS; fi ;;
+      8) pick "$(T pick_x_stats)" "$X_STATS" off on; X_STATS=$PICK
+         if [ "$X_STATS" = on ]; then
+           ask "$(T ask_x_api_port)" "${X_API_PORT:-10085}"
+           [[ $ANS =~ ^[0-9]+$ ]] && X_API_PORT=$ANS
+         fi ;;
+      9) ask "$(T ask_x_minver)" "$X_REALITY_MINVER"; X_REALITY_MINVER=$ANS
+         ask "$(T ask_x_maxver)" "$X_REALITY_MAXVER"; X_REALITY_MAXVER=$ANS ;;
+      10) save_xray_adv
+          if [ "$D_ENABLED" = 1 ] || [ "$C_ENABLED" = 1 ]; then
+            run_step apply_xray
+          else
+            ok "$(T ok_x_adv_saved)"
+          fi
+          pause ;;
+      11) X_LOGLEVEL=warning X_DNSLOG=off X_DNS_MODE=off X_DNS_SERVER="" X_DNS_QUERY=UseIPv4 X_ROUTING_DS=AsIs
+          X_BLOCK_BT=on X_BLOCK_ADS=off X_BLOCK_QUIC=off X_BLOCK_DOMAINS="" X_SNIFF=on X_SNIFF_ROUTE=on
+          X_OUT_DS=auto X_TFO=off X_KEEPALIVE="" X_TCP_CC=default X_POLICY_IDLE="" X_POLICY_BUF=""
+          X_STATS=off X_API_PORT=10085 X_REALITY_MINVER="" X_REALITY_MAXVER=""
+          save_xray_adv
+          ok "$(T ok_x_adv_reset)"; pause ;;
+      12) save_xray_adv; return ;;
+    esac
+  done
+}
+
 xray_menu() {
   local sel=0
   while :; do
     load_all
-    local sd sc ss_lbl
+    local sd sc ss_lbl xadv_n xadv_lbl
     sd=$(T off); sc=$(T off); ss_lbl=$(T off)
     [ "$D_ENABLED" = 1 ] && sd="$(T on)  $D_SECURITY/$(d_net)/enc=$D_ENC :$([ "$D_SECURITY" = tls ] && echo 443 || echo "$D_PORT")"
     [ "$C_ENABLED" = 1 ] && sc="$(T on)  $C_MODE $C_DOMAIN:$(c_client_port) ech=$C_ECH enc=$C_ENC"
     [ -n "$D_TARGET" ] && ss_lbl="$D_SNI -> $D_TARGET"
+    xadv_n=$(xray_adv_count)
+    if [ "$xadv_n" -gt 0 ]; then xadv_lbl=$(T h_adv_custom "$xadv_n"); else xadv_lbl=$(T h_adv_default); fi
     menu "$(T xray_title)" "$sel" \
       "$(T xray_direct)      [$sd]" \
       "$(T xray_cdn)      [$sc]" \
       "$(T xray_self_steal)  [$ss_lbl]" \
+      "$(T x_adv_menu "$xadv_lbl")" \
       "$(T xray_disable_direct)" \
       "$(T xray_disable_cdn)" \
       "$(T xray_update)" \
@@ -2930,10 +3273,11 @@ xray_menu() {
       0) direct_menu ;;
       1) cdn_menu ;;
       2) self_steal_menu ;;
-      3) run_step remove_direct; pause ;;
-      4) run_step remove_cdn; pause ;;
-      5) run_step update_xray_core; pause ;;
-      6) return ;;
+      3) xray_adv_menu ;;
+      4) run_step remove_direct; pause ;;
+      5) run_step remove_cdn; pause ;;
+      6) run_step update_xray_core; pause ;;
+      7) return ;;
     esac
   done
 }
