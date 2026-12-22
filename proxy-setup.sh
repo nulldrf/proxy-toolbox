@@ -302,6 +302,7 @@ declare -A I18N_EN=(
   [ask_srv_bw_hint]="Server-side per-client Brutal cap (leave empty for no limit, e.g. '100 mbps' or '1 gbps')."
   [ask_srv_up]="Server upload cap (client download)"
   [ask_srv_down]="Server download cap (client upload)"
+  [pick_no_loss_comp]="Disable Brutal loss compensation (bandwidth.disableLossCompensation)?"
   [pick_ign_bw]="Ignore client bandwidth hints (forces BBR/Reno for all clients)"
   [pick_cc]="Congestion controller (used when Brutal is not active)"
   [pick_bbr_profile]="BBR profile"
@@ -629,6 +630,7 @@ declare -A I18N_JA=(
   [ask_srv_bw_hint]="サーバー側の1クライアントあたり Brutal 上限（空欄で無制限、例: '100 mbps' / '1 gbps'）"
   [ask_srv_up]="サーバー上り上限（クライアント側下り）"
   [ask_srv_down]="サーバー下り上限（クライアント側上り）"
+  [pick_no_loss_comp]="Brutal の損失補償を無効化しますか（bandwidth.disableLossCompensation）？"
   [pick_ign_bw]="クライアント指定の帯域を無視（全クライアントに BBR/Reno を強制）"
   [pick_cc]="輻輳制御アルゴリズム（Brutal 未使用時に適用）"
   [pick_bbr_profile]="BBR プロファイル"
@@ -956,6 +958,7 @@ declare -A I18N_ZHTW=(
   [ask_srv_bw_hint]="伺服器端單一用戶端 Brutal 上限（留空不限速，例：'100 mbps' 或 '1 gbps'）"
   [ask_srv_up]="伺服器上傳上限（對應用戶端下載）"
   [ask_srv_down]="伺服器下載上限（對應用戶端上傳）"
+  [pick_no_loss_comp]="是否停用 Brutal 丟包補償（bandwidth.disableLossCompensation）？"
   [pick_ign_bw]="忽略用戶端頻寬設定（強制所有用戶端改用 BBR/Reno）"
   [pick_cc]="壅塞控制演算法（未使用 Brutal 時生效）"
   [pick_bbr_profile]="BBR 設定檔"
@@ -1283,6 +1286,7 @@ declare -A I18N_ZHCN=(
   [ask_srv_bw_hint]="服务器端单客户端 Brutal 上限（留空不限速，例：'100 mbps' 或 '1 gbps'）"
   [ask_srv_up]="服务器上传上限（对应客户端下载）"
   [ask_srv_down]="服务器下载上限（对应客户端上传）"
+  [pick_no_loss_comp]="是否禁用 Brutal 丢包补偿（bandwidth.disableLossCompensation）？"
   [pick_ign_bw]="忽略客户端带宽设置（强制所有客户端改用 BBR/Reno）"
   [pick_cc]="拥塞控制算法（未使用 Brutal 时生效）"
   [pick_bbr_profile]="BBR 策略"
@@ -1604,7 +1608,7 @@ load_env() { [ -f "$1" ] && . "$1"; return 0; }
 D_VARS="D_ENABLED D_SECURITY D_SNI D_TARGET D_XVER D_DOMAIN D_NETWORK D_ENC D_FP D_PORT D_XMODE D_XMUX D_MAXDIFF D_PATH D_UUID D_PRIV D_PUB D_SID D_DEC D_ENCSTR D_ENC_KIND D_LOCALPORT"
 C_VARS="C_ENABLED C_MODE C_DOMAIN C_PORT C_TOKEN C_TUNNEL_PORT C_ECH C_ECHCFG C_ADDR C_ENC C_FP C_XMODE C_XMUX C_PATH C_UUID C_DEC C_ENCSTR C_ENC_KIND C_LOCALPORT"
 X_VARS="X_LOGLEVEL X_DNSLOG X_DNS_MODE X_DNS_SERVER X_DNS_QUERY X_ROUTING_DS X_BLOCK_BT X_BLOCK_ADS X_BLOCK_QUIC X_BLOCK_DOMAINS X_SNIFF X_SNIFF_ROUTE X_OUT_DS X_TFO X_KEEPALIVE X_TCP_CC X_POLICY_IDLE X_POLICY_BUF X_STATS X_API_PORT X_REALITY_MINVER X_REALITY_MAXVER"
-H_VARS="H_ENABLED H_PORT H_HOP H_HOP_RANGE H_OBFS H_OBFS_PASS H_PASS H_TLS H_DOMAIN H_EMAIL H_SNI H_MASQ_TYPE H_MASQ H_MASQ_STR H_MASQ_HTTP H_SNIFF H_UP H_DOWN H_PIN H_PUBPIN H_SRV_UP H_SRV_DOWN H_IGN_BW H_CC H_BBR_PROFILE H_SNI_GUARD H_ECH_KEY H_ACME_CA H_ACME_TYPE H_ACME_PORT H_SPEEDTEST H_DISABLE_UDP H_UDP_TIMEOUT H_DIRECT_MODE H_FAST_OPEN H_RESOLVER_TYPE H_RESOLVER_ADDR H_RESOLVER_SNI H_STATS_LISTEN H_STATS_SECRET H_QUIC_IDLE H_QUIC_STREAMS"
+H_VARS="H_ENABLED H_PORT H_HOP H_HOP_RANGE H_OBFS H_OBFS_PASS H_PASS H_TLS H_DOMAIN H_EMAIL H_SNI H_MASQ_TYPE H_MASQ H_MASQ_STR H_MASQ_HTTP H_SNIFF H_UP H_DOWN H_PIN H_PUBPIN H_SRV_UP H_SRV_DOWN H_NO_LOSS_COMP H_IGN_BW H_CC H_BBR_PROFILE H_SNI_GUARD H_ECH_KEY H_ACME_CA H_ACME_TYPE H_ACME_PORT H_SPEEDTEST H_DISABLE_UDP H_UDP_TIMEOUT H_DIRECT_MODE H_FAST_OPEN H_RESOLVER_TYPE H_RESOLVER_ADDR H_RESOLVER_SNI H_STATS_LISTEN H_STATS_SECRET H_QUIC_IDLE H_QUIC_STREAMS"
 W_VARS="W_ENABLED W_MODE W_DOMAINS"
 T_VARS="T_APPLIED T_IPV6_OFF T_BW T_BBR T_NTP T_SWAP"
 USERS_FILE=$STATE/users.tsv
@@ -1622,7 +1626,7 @@ defaults() {
   X_STATS=off X_API_PORT=10085 X_REALITY_MINVER="" X_REALITY_MAXVER=""
   H_ENABLED=0 H_PORT=443 H_HOP=off H_HOP_RANGE=20000-50000 H_OBFS=off H_OBFS_PASS="" H_PASS="" H_TLS=selfsigned H_DOMAIN="" H_EMAIL="" H_SNI=www.bing.com
   H_MASQ_TYPE=proxy H_MASQ=https://www.bing.com H_MASQ_STR="Hello World" H_MASQ_HTTP=off H_SNIFF=on H_UP="" H_DOWN="" H_PIN="" H_PUBPIN=""
-  H_SRV_UP="" H_SRV_DOWN="" H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
+  H_SRV_UP="" H_SRV_DOWN="" H_NO_LOSS_COMP=off H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
   H_ACME_CA=default H_ACME_TYPE=default H_ACME_PORT="" H_SPEEDTEST=off H_DISABLE_UDP=off H_UDP_TIMEOUT=""
   H_DIRECT_MODE=default H_FAST_OPEN=off H_RESOLVER_TYPE=off H_RESOLVER_ADDR="" H_RESOLVER_SNI=""
   H_STATS_LISTEN="" H_STATS_SECRET="" H_QUIC_IDLE="" H_QUIC_STREAMS=""
@@ -3377,10 +3381,11 @@ build_hy2_config() { # build_hy2_config out_file
       [ -n "${H_QUIC_IDLE:-}" ] && echo "  maxIdleTimeout: $H_QUIC_IDLE"
       [ -n "${H_QUIC_STREAMS:-}" ] && echo "  maxIncomingStreams: $H_QUIC_STREAMS"
     fi
-    if [ -n "${H_SRV_UP:-}" ] || [ -n "${H_SRV_DOWN:-}" ]; then
+    if [ -n "${H_SRV_UP:-}" ] || [ -n "${H_SRV_DOWN:-}" ] || [ "${H_NO_LOSS_COMP:-off}" = on ]; then
       echo "bandwidth:"
       [ -n "${H_SRV_UP:-}" ] && echo "  up: $H_SRV_UP"
       [ -n "${H_SRV_DOWN:-}" ] && echo "  down: $H_SRV_DOWN"
+      [ "${H_NO_LOSS_COMP:-off}" = on ] && echo "  disableLossCompensation: true"
     fi
     [ "${H_IGN_BW:-off}" = on ] && echo "ignoreClientBandwidth: true"
     if [ "${H_CC:-default}" != default ]; then
@@ -3549,7 +3554,7 @@ remove_hy2() {
 
 hy2_adv_count() {
   local c=0
-  { [ -n "${H_SRV_UP:-}" ] || [ -n "${H_SRV_DOWN:-}" ]; } && c=$((c+1))
+  { [ -n "${H_SRV_UP:-}" ] || [ -n "${H_SRV_DOWN:-}" ] || [ "${H_NO_LOSS_COMP:-off}" = on ]; } && c=$((c+1))
   [ "${H_IGN_BW:-off}" = on ] && c=$((c+1))
   [ "${H_CC:-default}" != default ] && c=$((c+1))
   [ "${H_SNI_GUARD:-default}" != default ] && c=$((c+1))
@@ -3568,7 +3573,9 @@ hy2_adv_count() {
 hy2_adv_menu() {
   local sel=0
   while :; do
-    local cc_lbl acme_lbl udp_lbl dir_lbl res_lbl stats_lbl quic_lbl
+    local bw_down_lbl cc_lbl acme_lbl udp_lbl dir_lbl res_lbl stats_lbl quic_lbl
+    bw_down_lbl="${H_SRV_DOWN:-$(T off)}"
+    [ "${H_NO_LOSS_COMP:-off}" = on ] && bw_down_lbl="$bw_down_lbl (noLossComp)"
     if [ "${H_CC:-default}" = bbr ]; then cc_lbl="bbr (${H_BBR_PROFILE:-standard})"
     else cc_lbl="${H_CC:-default}"; fi
     acme_lbl="ca=${H_ACME_CA:-default} type=${H_ACME_TYPE:-default}${H_ACME_PORT:+ port=$H_ACME_PORT}"
@@ -3583,7 +3590,7 @@ hy2_adv_menu() {
       quic_lbl="idle=${H_QUIC_IDLE:-30s} streams=${H_QUIC_STREAMS:-1024}"
     else quic_lbl=$(T h_adv_default); fi
     menu "$(T h_adv_title)" "$sel" \
-      "$(T h_adv_bw "${H_SRV_UP:-$(T off)}" "${H_SRV_DOWN:-$(T off)}")" \
+      "$(T h_adv_bw "${H_SRV_UP:-$(T off)}" "$bw_down_lbl")" \
       "$(T h_adv_ign_bw "${H_IGN_BW:-off}")" \
       "$(T h_adv_cc "$cc_lbl")" \
       "$(T h_adv_sniguard "${H_SNI_GUARD:-default}")" \
@@ -3602,7 +3609,8 @@ hy2_adv_menu() {
     case $MENU in
       0) echo "$(T ask_srv_bw_hint)"
          ask "$(T ask_srv_up)" "$H_SRV_UP"; H_SRV_UP=$ANS
-         ask "$(T ask_srv_down)" "$H_SRV_DOWN"; H_SRV_DOWN=$ANS ;;
+         ask "$(T ask_srv_down)" "$H_SRV_DOWN"; H_SRV_DOWN=$ANS
+         pick "$(T pick_no_loss_comp)" "${H_NO_LOSS_COMP:-off}" off on; H_NO_LOSS_COMP=$PICK ;;
       1) pick "$(T pick_ign_bw)" "$H_IGN_BW" off on; H_IGN_BW=$PICK ;;
       2) pick "$(T pick_cc)" "$H_CC" default bbr reno; H_CC=$PICK
          [ "$H_CC" = bbr ] && { pick "$(T pick_bbr_profile)" "$H_BBR_PROFILE" standard conservative aggressive; H_BBR_PROFILE=$PICK; } ;;
@@ -3636,7 +3644,7 @@ hy2_adv_menu() {
       12) ask "$(T ask_quic_idle)" "$H_QUIC_IDLE"; H_QUIC_IDLE=$ANS
           ask "$(T ask_quic_streams)" "$H_QUIC_STREAMS"
           if [ -z "$ANS" ] || [[ $ANS =~ ^[0-9]+$ ]]; then H_QUIC_STREAMS=$ANS; fi ;;
-      13) H_SRV_UP="" H_SRV_DOWN="" H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
+      13) H_SRV_UP="" H_SRV_DOWN="" H_NO_LOSS_COMP=off H_IGN_BW=off H_CC=default H_BBR_PROFILE=standard H_SNI_GUARD=default H_ECH_KEY=""
           H_ACME_CA=default H_ACME_TYPE=default H_ACME_PORT="" H_SPEEDTEST=off H_DISABLE_UDP=off H_UDP_TIMEOUT=""
           H_DIRECT_MODE=default H_FAST_OPEN=off H_RESOLVER_TYPE=off H_RESOLVER_ADDR="" H_RESOLVER_SNI=""
           H_STATS_LISTEN="" H_STATS_SECRET="" H_MASQ_HTTP=off H_QUIC_IDLE="" H_QUIC_STREAMS=""
